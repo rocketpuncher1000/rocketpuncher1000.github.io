@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Eye, EyeOff, FileText, ImageUp, Loader2, RefreshCw, Save, Trash2, TriangleAlert } from "lucide-react";
+import { CloudUpload, FileText, Loader2, RefreshCw, RotateCcw, Save, Trash2, TriangleAlert } from "lucide-react";
 import { artStill, type ArtItem } from "../lib/art";
 import { ART_ACCEPT, UploadError, readableName, uploadFiles, type UploadStatus, type UploadedAsset } from "../lib/mediaUpload";
 
@@ -80,6 +80,7 @@ export default function ArtManager({ onDirtyChange }: { onDirtyChange?: (dirty: 
   const [uploadCategory, setUploadCategory] = useState("general");
   const [uploadStatus, setUploadStatus] = useState<UploadStatus | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [filter, setFilter] = useState("all");
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -116,6 +117,17 @@ export default function ArtManager({ onDirtyChange }: { onDirtyChange?: (dirty: 
   }, [dirty]);
 
   const categories = useMemo(() => [...new Set(["general", ...items.map((item) => item.category)])], [items]);
+  const counts = useMemo(() => {
+    const byCategory: Record<string, number> = {};
+    items.forEach((item) => {
+      byCategory[item.category] = (byCategory[item.category] ?? 0) + 1;
+    });
+    return byCategory;
+  }, [items]);
+  const hiddenCount = items.filter((item) => (drafts[item.id] ?? fieldsOf(item)).visible === false).length;
+  const activeFilter = filter === "all" || counts[filter] ? filter : "all";
+  const shown = activeFilter === "all" ? items : items.filter((item) => item.category === activeFilter);
+  const overall = uploadStatus ? Math.round(((uploadStatus.index - 1 + uploadStatus.percent / 100) / uploadStatus.total) * 100) : 0;
 
   const edit = (item: ManagedItem, patch: Partial<Fields>) => {
     setDrafts((current) => {
@@ -189,6 +201,10 @@ export default function ArtManager({ onDirtyChange }: { onDirtyChange?: (dirty: 
     else setNotice({ kind: "ok", text: `Uploaded ${uploaded.length} file${uploaded.length === 1 ? "" : "s"}. Add a title and description below, then save.` });
   };
 
+  const chooseFiles = () => {
+    if (uploadStatus === null) fileInput.current?.click();
+  };
+
   return (
     <section className="art-mgr" aria-label="Art gallery images">
       <header className="art-mgr-head">
@@ -199,15 +215,9 @@ export default function ArtManager({ onDirtyChange }: { onDirtyChange?: (dirty: 
             come from your Google Drive sheet are managed there, not here.
           </p>
         </div>
-        <div className="art-mgr-head-actions">
-          <button type="button" className="github-button" onClick={() => void load()} disabled={loading || saving || dirty}>
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} aria-hidden="true" /> Refresh
-          </button>
-          <button type="button" className="github-btn-primary" onClick={() => void save()} disabled={!dirty || saving}>
-            {saving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}
-            {saving ? "Saving…" : dirty ? `Save ${dirtyIds.length} change${dirtyIds.length === 1 ? "" : "s"}` : "Saved"}
-          </button>
-        </div>
+        <button type="button" className="github-button" onClick={() => void load()} disabled={loading || saving || dirty}>
+          <RefreshCw size={14} className={loading ? "animate-spin" : ""} aria-hidden="true" /> Refresh
+        </button>
       </header>
 
       {notice && (
@@ -227,69 +237,141 @@ export default function ArtManager({ onDirtyChange }: { onDirtyChange?: (dirty: 
         </div>
       ) : (
         <>
-          <div
-            className={`art-mgr-drop ${dragging ? "art-mgr-drop-active" : ""}`}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              void upload(Array.from(event.dataTransfer.files));
-            }}
-          >
-            <label className="art-mgr-category">
-              <span>Category for new uploads</span>
+          <dl className="art-mgr-stats">
+            <div className="github-info-card">
+              <dt>Images</dt>
+              <dd>{items.length}</dd>
+            </div>
+            <div className="github-info-card">
+              <dt>Visible</dt>
+              <dd>{items.length - hiddenCount}</dd>
+            </div>
+            <div className="github-info-card">
+              <dt>Hidden</dt>
+              <dd>{hiddenCount}</dd>
+            </div>
+            <div className="github-info-card">
+              <dt>Categories</dt>
+              <dd>{Object.keys(counts).length}</dd>
+            </div>
+          </dl>
+
+          <div className="art-mgr-upload">
+            <div
+              className={`art-mgr-drop ${dragging ? "art-mgr-drop-active" : ""} ${uploadStatus ? "art-mgr-drop-busy" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-disabled={uploadStatus !== null}
+              aria-label="Upload files. Choose files or drop them here."
+              onClick={chooseFiles}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  chooseFiles();
+                }
+              }}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                if (uploadStatus === null) void upload(Array.from(event.dataTransfer.files));
+              }}
+            >
+              <span className="art-mgr-drop-icon" aria-hidden="true">
+                {uploadStatus ? <Loader2 size={24} className="animate-spin" /> : <CloudUpload size={24} />}
+              </span>
+              {uploadStatus ? (
+                <>
+                  <strong className="art-mgr-drop-title">
+                    Uploading {uploadStatus.total > 1 ? `${uploadStatus.index} of ${uploadStatus.total}` : "file"}…
+                  </strong>
+                  <span className="art-mgr-drop-sub">{uploadStatus.name}</span>
+                  <span className="art-mgr-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={overall} aria-label="Upload progress">
+                    <span style={{ width: `${overall}%` }} />
+                  </span>
+                </>
+              ) : (
+                <>
+                  <strong className="art-mgr-drop-title">
+                    {dragging ? "Drop to upload" : <>Drop files here or <u>browse</u></>}
+                  </strong>
+                  <span className="art-mgr-drop-sub">PNG, JPG, WebP, GIF or PDF · up to 10 MB each</span>
+                </>
+              )}
               <input
+                ref={fileInput}
+                type="file"
+                accept={ART_ACCEPT}
+                multiple
+                hidden
+                onClick={(event) => event.stopPropagation()}
+                onChange={(event) => {
+                  const files = Array.from(event.target.files ?? []);
+                  event.target.value = "";
+                  void upload(files);
+                }}
+              />
+            </div>
+
+            <div className="art-mgr-target github-info-card">
+              <label htmlFor="art-mgr-category">Upload to category</label>
+              <input
+                id="art-mgr-category"
                 className="studio-input"
                 list="art-mgr-categories"
                 value={uploadCategory}
                 onChange={(event) => setUploadCategory(event.target.value)}
                 placeholder="general"
+                autoComplete="off"
               />
               <datalist id="art-mgr-categories">
                 {categories.map((category) => (
                   <option key={category} value={category} />
                 ))}
               </datalist>
-            </label>
-            <button
-              type="button"
-              className="github-button art-mgr-choose"
-              onClick={() => fileInput.current?.click()}
-              disabled={uploadStatus !== null}
-            >
-              {uploadStatus ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <ImageUp size={15} aria-hidden="true" />}
-              {uploadStatus
-                ? `Uploading ${uploadStatus.name}${uploadStatus.total > 1 ? ` (${uploadStatus.index}/${uploadStatus.total})` : ""} · ${uploadStatus.percent}%`
-                : "Choose files or drop them here"}
-            </button>
-            <span className="github-muted art-mgr-hint">PNG, JPG, WebP, GIF or PDF · up to 10 MB each</span>
-            <input
-              ref={fileInput}
-              type="file"
-              accept={ART_ACCEPT}
-              multiple
-              hidden
-              onChange={(event) => {
-                const files = Array.from(event.target.files ?? []);
-                event.target.value = "";
-                void upload(files);
-              }}
-            />
+              <div className="art-mgr-chips" role="group" aria-label="Pick an existing category">
+                {categories.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    className="art-chip-btn"
+                    aria-pressed={slug(uploadCategory) === category}
+                    onClick={() => setUploadCategory(category)}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+              <p className="art-mgr-hint">Type a new name to create a category.</p>
+            </div>
           </div>
+
+          {items.length > 0 && (
+            <div className="art-mgr-filter" role="group" aria-label="Filter by category">
+              <button type="button" className="art-chip-btn" aria-pressed={activeFilter === "all"} onClick={() => setFilter("all")}>
+                All <span>{items.length}</span>
+              </button>
+              {Object.keys(counts).map((category) => (
+                <button key={category} type="button" className="art-chip-btn" aria-pressed={activeFilter === category} onClick={() => setFilter(category)}>
+                  {category} <span>{counts[category]}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {loading ? (
             <p className="github-muted art-mgr-empty">
               <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading gallery…
             </p>
           ) : items.length === 0 ? (
-            <p className="github-muted art-mgr-empty">No Cloudinary images yet. Upload your first one above.</p>
+            <p className="github-muted art-mgr-empty">No Cloudinary images yet. Drop your first one above.</p>
           ) : (
             <ul className="art-mgr-grid">
-              {items.map((item) => {
+              {shown.map((item) => {
                 const fields = drafts[item.id] ?? fieldsOf(item);
                 return (
                   <li key={item.id} className={`art-mgr-card ${drafts[item.id] ? "art-mgr-card-dirty" : ""} ${fields.visible ? "" : "art-mgr-card-hidden"}`}>
@@ -298,45 +380,50 @@ export default function ArtManager({ onDirtyChange }: { onDirtyChange?: (dirty: 
                       {item.kind !== "image" && <span className="art-mgr-kind">{item.kind}</span>}
                       {!fields.visible && <span className="art-mgr-kind art-mgr-kind-hidden">hidden</span>}
                     </a>
-                    <label className="art-mgr-field">
-                      <span>Title</span>
-                      <input className="studio-input" value={fields.title} onChange={(event) => edit(item, { title: event.target.value })} />
-                    </label>
-                    <label className="art-mgr-field">
-                      <span>Description</span>
-                      <textarea className="studio-input studio-area" rows={2} value={fields.description} onChange={(event) => edit(item, { description: event.target.value })} />
-                    </label>
-                    <div className="art-mgr-pair">
+                    <div className="art-mgr-body">
                       <label className="art-mgr-field">
-                        <span>Category</span>
-                        <input className="studio-input" list="art-mgr-categories" value={fields.category} onChange={(event) => edit(item, { category: event.target.value })} />
+                        <span>Title</span>
+                        <input className="studio-input art-mgr-title" value={fields.title} onChange={(event) => edit(item, { title: event.target.value })} />
                       </label>
                       <label className="art-mgr-field">
-                        <span>Order</span>
-                        <input
-                          className="studio-input"
-                          type="number"
-                          min={0}
-                          inputMode="numeric"
-                          placeholder="auto"
-                          value={fields.order}
-                          onChange={(event) => edit(item, { order: event.target.value === "" ? "" : Math.max(0, Math.trunc(Number(event.target.value))) })}
-                        />
+                        <span>Description</span>
+                        <textarea className="studio-input studio-area art-mgr-desc" rows={2} value={fields.description} onChange={(event) => edit(item, { description: event.target.value })} />
                       </label>
+                      <div className="art-mgr-pair">
+                        <label className="art-mgr-field">
+                          <span>Category</span>
+                          <input className="studio-input" list="art-mgr-categories" value={fields.category} onChange={(event) => edit(item, { category: event.target.value })} />
+                        </label>
+                        <label className="art-mgr-field">
+                          <span>Order</span>
+                          <input
+                            className="studio-input"
+                            type="number"
+                            min={0}
+                            inputMode="numeric"
+                            placeholder="auto"
+                            value={fields.order}
+                            onChange={(event) => edit(item, { order: event.target.value === "" ? "" : Math.max(0, Math.trunc(Number(event.target.value))) })}
+                          />
+                        </label>
+                      </div>
                     </div>
-                    <div className="art-mgr-actions">
+                    <div className="art-mgr-foot-row">
                       <button
                         type="button"
-                        className="github-button"
+                        role="switch"
+                        aria-checked={fields.visible}
+                        className="art-switch"
                         onClick={() => edit(item, { visible: !fields.visible })}
-                        aria-pressed={fields.visible}
                         title={fields.visible ? "Showing in the public gallery" : "Hidden from the public gallery"}
                       >
-                        {fields.visible ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+                        <span className="art-switch-track" aria-hidden="true">
+                          <span className="art-switch-thumb" />
+                        </span>
                         {fields.visible ? "Visible" : "Hidden"}
                       </button>
-                      <button type="button" className="github-btn-danger-outline" onClick={() => void remove(item)} aria-label={`Delete ${item.title}`}>
-                        <Trash2 size={14} aria-hidden="true" /> Delete
+                      <button type="button" className="art-icon-btn" onClick={() => void remove(item)} aria-label={`Delete ${item.title}`} title="Delete from Cloudinary">
+                        <Trash2 size={15} aria-hidden="true" />
                       </button>
                     </div>
                   </li>
@@ -346,9 +433,24 @@ export default function ArtManager({ onDirtyChange }: { onDirtyChange?: (dirty: 
           )}
         </>
       )}
-      <p className="github-muted art-mgr-foot">
+      <p className="github-muted art-mgr-note">
         Lower order numbers come first; blank means after the numbered works, newest first. Hidden items stay on Cloudinary but are not shown publicly.
       </p>
+
+      {dirty && (
+        <div className="art-mgr-savebar" role="region" aria-label="Unsaved changes">
+          <span>
+            <strong>{dirtyIds.length}</strong> unsaved change{dirtyIds.length === 1 ? "" : "s"}
+          </span>
+          <button type="button" className="github-button" onClick={() => setDrafts({})} disabled={saving}>
+            <RotateCcw size={14} aria-hidden="true" /> Discard
+          </button>
+          <button type="button" className="github-btn-primary" onClick={() => void save()} disabled={saving}>
+            {saving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
