@@ -15,6 +15,7 @@ import {
   Globe,
   GripVertical,
   Images,
+  Wrench,
   Loader2,
   LogOut,
   MapPin,
@@ -43,6 +44,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import RichMarkdownEditor from "../components/RichMarkdownEditor";
 import CoverImageInput from "../components/CoverImageInput";
 import ArtManager from "../components/ArtManager";
+import ToolsManager from "../components/ToolsManager";
 
 const studioMarkdownComponents = {
   pre: MarkdownPre,
@@ -244,7 +246,9 @@ export default function Studio() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [workspace, setWorkspace] = useState<Workspace>("blogs");
   const [artView, setArtView] = useState(false);
+  const [toolsView, setToolsView] = useState(false);
   const artDirtyRef = useRef(false);
+  const toolsDirtyRef = useRef(false);
   const [posts, setPosts] = useState<Post[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [experiences, setExperiences] = useState<Experience[]>([]);
@@ -687,19 +691,34 @@ export default function Studio() {
   };
 
   const leaveArt = () => !artDirtyRef.current || window.confirm("You have unsaved art gallery changes. Leave without saving them?");
+  const leaveTools = () => !toolsDirtyRef.current || window.confirm("You have unsaved tools changes. Leave without saving them?");
+  const leaveSpecial = () => (!artView || leaveArt()) && (!toolsView || leaveTools());
 
   const openArt = () => {
     if (artView) return;
+    if (!leaveSpecial()) return;
     guardNav(() => {
+      setToolsView(false);
       setArtView(true);
       setError("");
     });
   };
 
-  const selectWorkspace = (next: Workspace) => {
-    if (artView && !leaveArt()) return;
+  const openTools = () => {
+    if (toolsView) return;
+    if (!leaveSpecial()) return;
     guardNav(() => {
       setArtView(false);
+      setToolsView(true);
+      setError("");
+    });
+  };
+
+  const selectWorkspace = (next: Workspace) => {
+    if (!leaveSpecial()) return;
+    guardNav(() => {
+      setArtView(false);
+      setToolsView(false);
       setWorkspace(next);
       setError("");
       setQuery("");
@@ -1000,24 +1019,24 @@ export default function Studio() {
           <nav className="github-tabs studio-tabs" aria-label="Studio workspaces">
             <button
               onClick={() => selectWorkspace("blogs")}
-              className={`github-tab studio-tab ${isBlogs && !artView ? "github-tab-active" : ""}`}
-              aria-current={isBlogs && !artView ? "page" : undefined}
+              className={`github-tab studio-tab ${isBlogs && !artView && !toolsView ? "github-tab-active" : ""}`}
+              aria-current={isBlogs && !artView && !toolsView ? "page" : undefined}
             >
               <Newspaper size={14} /> Articles
               <span className="github-badge">{posts.length}</span>
             </button>
             <button
               onClick={() => selectWorkspace("projects")}
-              className={`github-tab studio-tab ${isProjects && !artView ? "github-tab-active" : ""}`}
-              aria-current={isProjects && !artView ? "page" : undefined}
+              className={`github-tab studio-tab ${isProjects && !artView && !toolsView ? "github-tab-active" : ""}`}
+              aria-current={isProjects && !artView && !toolsView ? "page" : undefined}
             >
               <FolderKanban size={14} /> Projects
               <span className="github-badge">{projects.length}</span>
             </button>
             <button
               onClick={() => selectWorkspace("experiences")}
-              className={`github-tab studio-tab ${isExperiences && !artView ? "github-tab-active" : ""}`}
-              aria-current={isExperiences && !artView ? "page" : undefined}
+              className={`github-tab studio-tab ${isExperiences && !artView && !toolsView ? "github-tab-active" : ""}`}
+              aria-current={isExperiences && !artView && !toolsView ? "page" : undefined}
             >
               <BriefcaseBusiness size={14} /> Experiences
               <span className="github-badge">{experiences.length}</span>
@@ -1028,6 +1047,13 @@ export default function Studio() {
               aria-current={artView ? "page" : undefined}
             >
               <Images size={14} /> Art gallery
+            </button>
+            <button
+              onClick={openTools}
+              className={`github-tab studio-tab ${toolsView ? "github-tab-active" : ""}`}
+              aria-current={toolsView ? "page" : undefined}
+            >
+              <Wrench size={14} /> Tools
             </button>
           </nav>
           <div className="studio-topbar-actions">
@@ -1046,7 +1072,11 @@ export default function Studio() {
         </div>
       </div>
 
-      {artView ? (
+      {toolsView ? (
+        <div className="studio-shell">
+          <ToolsManager onDirtyChange={(dirty) => { toolsDirtyRef.current = dirty; }} />
+        </div>
+      ) : artView ? (
         <div className="studio-shell">
           <ArtManager onDirtyChange={(dirty) => { artDirtyRef.current = dirty; }} />
         </div>

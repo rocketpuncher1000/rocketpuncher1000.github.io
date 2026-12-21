@@ -131,6 +131,9 @@
   font: 600 .8rem var(--font-mono);
 }
 .portfolio-brand svg { flex-shrink: 0; }
+.portfolio-rail { transition: transform .32s cubic-bezier(.23, .88, .3, 1); }
+.portfolio-rail[data-hidden="true"] { transform: translateY(calc(-100% - 1.5rem)); }
+@media (prefers-reduced-motion: reduce) { .portfolio-rail { transition: none; } }
 .portfolio-rail-profile { display: none; }
 .portfolio-rail-actions { display: flex; align-items: center; }
 .portfolio-rail-toggle { display: none; }

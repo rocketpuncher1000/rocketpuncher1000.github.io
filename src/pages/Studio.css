@@ -752,3 +752,33 @@
 @media (max-width: 30rem) {
   .art-mgr-savebar { flex-wrap: wrap; justify-content: center; }
 }
+
+/* ── Tools manager ─────────────────────────────────────── */
+.tools-mgr-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tools-mgr-list { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.tools-mgr-card { border: 1px solid var(--orb-border); border-radius: 12px; background: var(--orb-panel); }
+.tools-mgr-summary { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.65rem; }
+.tools-mgr-toggle { display: flex; flex: 1; align-items: center; gap: 0.8rem; min-width: 0; padding: 0.15rem; border-radius: 8px; text-align: left; cursor: pointer; }
+.tools-mgr-thumb { flex-shrink: 0; width: 4.4rem; aspect-ratio: 800 / 420; border: 1px solid var(--orb-border); border-radius: 6px; object-fit: cover; background: var(--orb-recessed, transparent); }
+.tools-mgr-thumb-empty { display: block; border-style: dashed; }
+.tools-mgr-title { display: grid; min-width: 0; gap: 0.1rem; }
+.tools-mgr-title strong { overflow: hidden; font-size: 0.95rem; text-overflow: ellipsis; white-space: nowrap; }
+.tools-mgr-title span { overflow: hidden; color: var(--orb-muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
+.tools-mgr-chevron { margin-left: auto; flex-shrink: 0; color: var(--orb-muted); transition: transform 0.2s ease; }
+.tools-mgr-toggle[aria-expanded="true"] .tools-mgr-chevron { transform: rotate(180deg); }
+.tools-mgr-row-actions { display: flex; flex-shrink: 0; }
+.art-icon-btn:disabled { opacity: 0.35; cursor: default; }
+.tools-mgr-neutral:hover:not(:disabled) { border-color: var(--orb-border); background: var(--orb-recessed, transparent); color: var(--orb-text); }
+.tools-mgr-body { display: grid; gap: 1.1rem; padding: 0.9rem 0.9rem 1.1rem; border-top: 1px solid var(--orb-border); }
+.tools-mgr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+.tools-mgr-links { display: grid; gap: 0.5rem; }
+.tools-mgr-link { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem minmax(0, 2fr) auto auto; align-items: center; gap: 0.45rem; }
+.tools-mgr-add-link { justify-self: start; }
+.tools-mgr code { font-family: var(--font-mono); font-size: 0.78em; }
+@media (max-width: 40rem) {
+  .tools-mgr-grid { grid-template-columns: minmax(0, 1fr); }
+  .tools-mgr-link { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .tools-mgr-link > :nth-child(2) { grid-column: 1 / 3; }
+  .tools-mgr-link > :nth-child(3) { grid-column: 1 / -1; grid-row: 3; }
+  .tools-mgr-thumb { width: 3.4rem; }
+}

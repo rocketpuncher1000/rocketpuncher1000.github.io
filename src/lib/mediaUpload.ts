@@ -138,6 +138,10 @@ export async function uploadFiles(
  * Cover images also become the link-preview image, so keep the original format (no f_auto,
  * which could hand crawlers WebP/AVIF) and only cap the size.
  */
+export function thumbnailImageUrl(url: string) {
+  return url.replace("/upload/", "/upload/f_auto,q_auto,w_800,h_420,c_fill,g_auto/");
+}
+
 export function coverImageUrl(url: string) {
   return url.replace("/upload/", "/upload/q_auto,w_1600,c_limit/");
 }

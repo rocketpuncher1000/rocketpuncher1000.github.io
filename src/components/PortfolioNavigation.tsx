@@ -20,6 +20,7 @@ export default function PortfolioNavigation() {
   const [active, setActive] = useState("profile");
   const [expanded, setExpanded] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const landscape = useMediaQuery("(min-width: 35rem) and (orientation: landscape)");
   const menuButton = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLElement>(null);
@@ -54,6 +55,28 @@ export default function PortfolioNavigation() {
     };
   }, []);
 
+  // On phones the top bar slides away while reading down and returns on a small scroll back up.
+  useEffect(() => {
+    if (landscape || expanded) { setHidden(false); return; }
+    let last = window.scrollY;
+    let frame: number | undefined;
+    const update = () => {
+      frame = undefined;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - last;
+      if (y < 80) setHidden(false);
+      else if (delta > 6) setHidden(true);
+      else if (delta < -6) setHidden(false);
+      if (Math.abs(delta) > 6 || y < 80) last = y;
+    };
+    const onScroll = () => { frame ??= requestAnimationFrame(update); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [landscape, expanded]);
+
   // The page takes its new layout once; only the rail's width and the text columns' offset animate.
   // Transitioning the grid columns instead would reflow the whole page on every frame.
   const toggleSidebar = () => {
@@ -82,6 +105,8 @@ export default function PortfolioNavigation() {
       ref={rail}
       className="portfolio-rail"
       data-collapsed={collapsed}
+      data-hidden={hidden && !landscape}
+      onFocus={() => setHidden(false)}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !expanded || !menuButton.current?.getClientRects().length) return;
         setExpanded(false);

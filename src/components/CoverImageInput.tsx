@@ -5,10 +5,13 @@ import { IMAGE_ACCEPT, coverImageUrl, uploadFiles, type UploadStatus } from "../
 type CoverImageInputProps = {
   value: string;
   onChange: (value: string) => void;
+  /** Rewrites the uploaded address, for example to crop. Defaults to the article cover size. */
+  transform?: (url: string) => string;
+  placeholder?: string;
 };
 
 /** Cover image field: type or paste a path/URL, or upload straight to Cloudinary. */
-export default function CoverImageInput({ value, onChange }: CoverImageInputProps) {
+export default function CoverImageInput({ value, onChange, transform = coverImageUrl, placeholder = "https://res.cloudinary.com/… or /uploads/cover.png" }: CoverImageInputProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<UploadStatus | null>(null);
   const [error, setError] = useState("");
@@ -17,7 +20,7 @@ export default function CoverImageInput({ value, onChange }: CoverImageInputProp
     setError("");
     try {
       const [asset] = await uploadFiles([file], "article", {}, setStatus);
-      onChange(coverImageUrl(asset.url));
+      onChange(transform(asset.url));
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Upload failed.");
     }
@@ -32,7 +35,7 @@ export default function CoverImageInput({ value, onChange }: CoverImageInputProp
           className="studio-input studio-mono-input"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="https://res.cloudinary.com/… or /uploads/cover.png"
+          placeholder={placeholder}
           spellCheck={false}
         />
         <button

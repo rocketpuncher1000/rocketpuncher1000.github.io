@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
+import { ToolsValidationError, normalizeTools } from "../lib/tools.js";
 
 const root = process.cwd();
 const contentDirectory = path.join(root, "src", "content");
@@ -90,6 +91,18 @@ for (const entry of experiences) {
 
   if (present(data.highlights) && !validTextList(data.highlights)) errors.push(`${label}: highlights must be a non-empty list of text values.`);
   if (present(data.order) && (!Number.isInteger(data.order) || data.order < 0)) errors.push(`${label}: order must be a whole number greater than or equal to zero.`);
+}
+
+// Tools live in one data file that the Studio edits; the same rules apply here as when saving.
+try {
+  const tools = JSON.parse(await readFile(path.join(root, "src", "data", "tools.json"), "utf8"));
+  normalizeTools(tools);
+  const projectSlugs = new Set(projects.map(({ file }) => file.replace(/\.md$/, "")));
+  for (const tool of tools) {
+    if (tool.caseStudy && !projectSlugs.has(tool.caseStudy)) errors.push(`src/data/tools.json: "${tool.name}" points to a case study that does not exist ("${tool.caseStudy}").`);
+  }
+} catch (error) {
+  errors.push(`src/data/tools.json: ${error instanceof ToolsValidationError ? error.message : "could not be read as JSON."}`);
 }
 
 if (errors.length) {
