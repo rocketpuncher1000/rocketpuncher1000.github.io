@@ -14,6 +14,7 @@ import {
   FolderKanban,
   Globe,
   GripVertical,
+  Images,
   Loader2,
   LogOut,
   MapPin,
@@ -40,6 +41,8 @@ import BrandMark from "../components/BrandMark";
 import { MarkdownPre } from "../components/MermaidDiagram";
 import ThemeToggle from "../components/ThemeToggle";
 import RichMarkdownEditor from "../components/RichMarkdownEditor";
+import CoverImageInput from "../components/CoverImageInput";
+import ArtManager from "../components/ArtManager";
 
 const studioMarkdownComponents = {
   pre: MarkdownPre,
@@ -240,6 +243,8 @@ export default function Studio() {
   const [login, setLogin] = useState<string | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [workspace, setWorkspace] = useState<Workspace>("blogs");
+  const [artView, setArtView] = useState(false);
+  const artDirtyRef = useRef(false);
   const [posts, setPosts] = useState<Post[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [experiences, setExperiences] = useState<Experience[]>([]);
@@ -681,8 +686,20 @@ export default function Studio() {
     }
   };
 
-  const selectWorkspace = (next: Workspace) => {
+  const leaveArt = () => !artDirtyRef.current || window.confirm("You have unsaved art gallery changes. Leave without saving them?");
+
+  const openArt = () => {
+    if (artView) return;
     guardNav(() => {
+      setArtView(true);
+      setError("");
+    });
+  };
+
+  const selectWorkspace = (next: Workspace) => {
+    if (artView && !leaveArt()) return;
+    guardNav(() => {
+      setArtView(false);
       setWorkspace(next);
       setError("");
       setQuery("");
@@ -983,27 +1000,34 @@ export default function Studio() {
           <nav className="github-tabs studio-tabs" aria-label="Studio workspaces">
             <button
               onClick={() => selectWorkspace("blogs")}
-              className={`github-tab studio-tab ${isBlogs ? "github-tab-active" : ""}`}
-              aria-current={isBlogs ? "page" : undefined}
+              className={`github-tab studio-tab ${isBlogs && !artView ? "github-tab-active" : ""}`}
+              aria-current={isBlogs && !artView ? "page" : undefined}
             >
               <Newspaper size={14} /> Articles
               <span className="github-badge">{posts.length}</span>
             </button>
             <button
               onClick={() => selectWorkspace("projects")}
-              className={`github-tab studio-tab ${isProjects ? "github-tab-active" : ""}`}
-              aria-current={isProjects ? "page" : undefined}
+              className={`github-tab studio-tab ${isProjects && !artView ? "github-tab-active" : ""}`}
+              aria-current={isProjects && !artView ? "page" : undefined}
             >
               <FolderKanban size={14} /> Projects
               <span className="github-badge">{projects.length}</span>
             </button>
             <button
               onClick={() => selectWorkspace("experiences")}
-              className={`github-tab studio-tab ${isExperiences ? "github-tab-active" : ""}`}
-              aria-current={isExperiences ? "page" : undefined}
+              className={`github-tab studio-tab ${isExperiences && !artView ? "github-tab-active" : ""}`}
+              aria-current={isExperiences && !artView ? "page" : undefined}
             >
               <BriefcaseBusiness size={14} /> Experiences
               <span className="github-badge">{experiences.length}</span>
+            </button>
+            <button
+              onClick={openArt}
+              className={`github-tab studio-tab ${artView ? "github-tab-active" : ""}`}
+              aria-current={artView ? "page" : undefined}
+            >
+              <Images size={14} /> Art gallery
             </button>
           </nav>
           <div className="studio-topbar-actions">
@@ -1022,6 +1046,11 @@ export default function Studio() {
         </div>
       </div>
 
+      {artView ? (
+        <div className="studio-shell">
+          <ArtManager onDirtyChange={(dirty) => { artDirtyRef.current = dirty; }} />
+        </div>
+      ) : (
       <div className="studio-shell">
         {/* ── Repo header ───────────────────────────────────── */}
         <header className="studio-repohead">
@@ -1400,6 +1429,7 @@ export default function Studio() {
           <Link to="/">← back to portfolio</Link>
         </footer>
       </div>
+      )}
 
       {pendingDelete &&
         createPortal(
@@ -2458,14 +2488,8 @@ function BlogEditor({
                   placeholder="6 min read"
                 />
               </Field>
-              <Field label="Cover image" hint="optional path">
-                <input
-                  className={`${inputCls} studio-mono-input`}
-                  value={post.coverImage ?? ""}
-                  onChange={(e) => update("coverImage", e.target.value)}
-                  placeholder="/images/blog/cover.png"
-                  spellCheck={false}
-                />
+              <Field label="Cover image" hint="optional · upload or paste a URL">
+                <CoverImageInput value={post.coverImage ?? ""} onChange={(value) => update("coverImage", value)} />
               </Field>
               <Field label="Summary" span>
                 <textarea
@@ -2628,14 +2652,8 @@ function ProjectEditor({
                   <option>Live</option>
                 </select>
               </Field>
-              <Field label="Cover image" hint="optional path">
-                <input
-                  className={`${inputCls} studio-mono-input`}
-                  value={project.coverImage ?? ""}
-                  onChange={(e) => update("coverImage", e.target.value)}
-                  placeholder="/images/projects/cover.png"
-                  spellCheck={false}
-                />
+              <Field label="Cover image" hint="optional · upload or paste a URL">
+                <CoverImageInput value={project.coverImage ?? ""} onChange={(value) => update("coverImage", value)} />
               </Field>
               <Field label="Summary" span>
                 <textarea

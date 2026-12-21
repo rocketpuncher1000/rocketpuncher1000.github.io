@@ -19,6 +19,14 @@ New articles are saved in `src/content/blogs`; featured projects are saved in `s
    - `CMS_SESSION_SECRET` — a long, randomly generated secret
 3. Deploy this branch. Visit `/studio` and sign in with GitHub.
 
+## Images (Cloudinary)
+
+Studio uploads go to Cloudinary, so images do not live in Git or Google Drive. Add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to the Vercel project (Production) and redeploy. The browser never sees the secret: `/api/studio/media` signs each upload, then the file goes straight to Cloudinary.
+
+- **Articles and projects:** the toolbar's upload button, pasting an image, or dropping a file into the editor uploads it and inserts `![alt](url)`. The **Cover image** field has its own Upload button. Cover images can also be pasted as any `https://` URL or a `/uploads/…` path.
+- **Art gallery:** the Studio's **Art gallery** tab uploads images, GIFs and PDFs and edits their title, description, category, order and visibility. Metadata is stored on the Cloudinary asset (tag `portfolio-art`), so changes need no commit or redeploy; the public gallery refreshes within about 5 minutes. `/api/art` merges these with any items still coming from the Google Drive sheet.
+- To let PDFs display publicly, enable **PDF and ZIP files delivery** in Cloudinary under Settings > Security.
+
 ## Custom Studio
 
 `/studio` is the portfolio-branded editor for blog articles and featured projects, with separate **Articles** and **Projects** workspaces. Project editing includes metadata, display order, tools, workflow highlights, editable details, draft state, an optional cover-image path, and the Markdown case study. Each save commits directly to `main`, triggering the normal Vercel deployment.

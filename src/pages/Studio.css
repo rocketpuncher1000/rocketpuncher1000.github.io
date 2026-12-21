@@ -619,3 +619,57 @@
 .rich-md-footer {
   letter-spacing: 0.02em;
 }
+
+/* ── Image upload status (Markdown editor) ───────────────────────────── */
+.rich-md-upload {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid var(--orb-border);
+  background: var(--orb-recessed);
+  color: var(--orb-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+.rich-md-upload-error { color: var(--gh-danger, #f85149); }
+.rich-md-upload button { margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Cover image field ───────────────────────────────────────────────── */
+.studio-cover { display: grid; gap: 0.5rem; min-width: 0; }
+.studio-cover-row { display: flex; gap: 0.5rem; }
+.studio-cover-row .studio-input { flex: 1; min-width: 0; }
+.studio-cover-upload { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.studio-cover-error { display: flex; align-items: center; gap: 0.35rem; color: var(--gh-danger, #f85149); font-size: 0.72rem; }
+.studio-cover-preview { max-height: 9rem; max-width: 100%; justify-self: start; border: 1px solid var(--orb-border); border-radius: 8px; object-fit: cover; }
+
+/* ── Art gallery manager ─────────────────────────────────────────────── */
+.art-mgr { display: grid; gap: 1rem; padding-block: 1.25rem 2rem; }
+.art-mgr-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.art-mgr-head h2 { font-size: 1.25rem; font-weight: 700; }
+.art-mgr-head p { max-width: 52ch; margin-top: 0.3rem; font-size: 0.82rem; line-height: 1.55; }
+.art-mgr-head-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.art-mgr-head-actions button { display: inline-flex; align-items: center; gap: 0.4rem; }
+.art-mgr-notice { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.85rem; border: 1px solid var(--orb-border); border-radius: 8px; background: var(--orb-recessed); font-size: 0.82rem; }
+.art-mgr-notice-error { border-color: var(--gh-danger, #f85149); color: var(--gh-danger, #f85149); }
+.art-mgr-notice button { margin-left: auto; text-decoration: underline; text-underline-offset: 3px; font-size: 0.75rem; }
+.art-mgr-drop { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; padding: 1rem; border: 1px dashed var(--orb-border-strong, var(--orb-border)); border-radius: 10px; background: var(--orb-panel); transition: border-color 0.15s, background-color 0.15s; }
+.art-mgr-drop-active { border-color: var(--orb-ice); background: var(--orb-soft); }
+.art-mgr-category { display: grid; gap: 0.3rem; min-width: min(14rem, 100%); font-size: 0.72rem; font-weight: 600; color: var(--orb-secondary); }
+.art-mgr-choose { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.4rem; }
+.art-mgr-hint { font-size: 0.72rem; }
+.art-mgr-empty { display: flex; align-items: center; gap: 0.5rem; padding: 2rem 0; justify-content: center; font-size: 0.85rem; }
+.art-mgr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 1rem; }
+.art-mgr-card { display: grid; align-content: start; gap: 0.6rem; padding: 0.75rem; border: 1px solid var(--orb-border); border-radius: 10px; background: var(--orb-panel); }
+.art-mgr-card-dirty { border-color: var(--orb-cobalt); box-shadow: 0 0 0 1px var(--orb-cobalt) inset; }
+.art-mgr-card-hidden .art-mgr-thumb img { opacity: 0.45; }
+.art-mgr-thumb { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; background: var(--orb-recessed); }
+.art-mgr-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.art-mgr-thumb-missing { display: grid; justify-items: center; gap: 0.3rem; padding: 1rem; text-align: center; color: var(--orb-muted); font-size: 0.72rem; }
+.art-mgr-kind { position: absolute; top: 0.4rem; left: 0.4rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--orb-void); color: var(--orb-ice); font: 600 0.62rem var(--font-mono); text-transform: uppercase; }
+.art-mgr-kind-hidden { left: auto; right: 0.4rem; color: var(--orb-secondary); }
+.art-mgr-field { display: grid; gap: 0.25rem; min-width: 0; font-size: 0.7rem; font-weight: 600; color: var(--orb-secondary); }
+.art-mgr-pair { display: grid; grid-template-columns: 1fr 5.5rem; gap: 0.5rem; }
+.art-mgr-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.art-mgr-actions button { display: inline-flex; align-items: center; gap: 0.4rem; }
+.art-mgr-foot { font-size: 0.74rem; }

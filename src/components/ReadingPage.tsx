@@ -12,6 +12,8 @@ import { setPageSeo } from "../lib/seo";
 const markdownComponents = {
   h1: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
   pre: MarkdownPre,
+  // Article images load as the reader scrolls to them (they are usually hosted on Cloudinary).
+  img: ({ src, alt }: { src?: string; alt?: string }) => <img src={src} alt={alt ?? ""} loading="lazy" decoding="async" />,
   // Wide tables scroll inside their own box instead of stretching the page.
   table: ({ children }: { children?: ReactNode }) => (
     <div className="markdown-table" role="region" aria-label="Table" tabIndex={0}>

@@ -12,14 +12,24 @@ function present(value) {
   return value !== undefined && value !== null && value !== "";
 }
 
+function validCoverImage(value) {
+  if (typeof value !== "string") return false;
+  if (value.startsWith("/uploads/")) return true;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function validateCommon({ data, content, file, directory }) {
   const slug = file.replace(/\.md$/, "");
   const label = `src/content/${directory}/${file}`;
 
   if (!slugPattern.test(slug)) errors.push(`${label}: filename must be a lowercase kebab-case slug.`);
   if (data.draft !== undefined && typeof data.draft !== "boolean") errors.push(`${label}: draft must be true or false.`);
-  if (data.coverImage !== undefined && (typeof data.coverImage !== "string" || !data.coverImage.startsWith("/uploads/"))) {
-    errors.push(`${label}: coverImage must reference an uploaded image under /uploads/.`);
+  if (data.coverImage !== undefined && !validCoverImage(data.coverImage)) {
+    errors.push(`${label}: coverImage must be a path under /uploads/ or a full https:// image URL (for example from Cloudinary).`);
   }
   if (!content.trim()) errors.push(`${label}: content body cannot be empty.`);
 

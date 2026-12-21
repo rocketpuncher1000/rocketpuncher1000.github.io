@@ -50,6 +50,9 @@ function markdownToHtml(markdown) {
   return output.join("\n");
 }
 
+// Cover images may be a site path (/uploads/x.png) or a full URL (Cloudinary).
+const absoluteUrl = (value) => (/^https?:\/\//i.test(value) ? value : `${siteUrl}${value}`);
+
 function replaceMeta(head, matcher, replacement) {
   return matcher.test(head) ? head.replace(matcher, replacement) : head.replace("</head>", `  ${replacement}\n</head>`);
 }
@@ -131,7 +134,7 @@ await writeFile(path.join(dist, "index.html"), pageHtml(template, {
 
 for (const blog of blogs) {
   const pathname = `/blogs/${blog.slug}`;
-  const image = blog.coverImage ? `${siteUrl}${blog.coverImage}` : `${siteUrl}/og-image.png`;
+  const image = blog.coverImage ? absoluteUrl(blog.coverImage) : `${siteUrl}/og-image.png`;
   const schema = { "@context": "https://schema.org", "@type": "BlogPosting", headline: blog.title, description: blog.summary, datePublished: blog.date, dateModified: blog.updatedAt ?? blog.date, author: person, mainEntityOfPage: `${siteUrl}${pathname}`, image, keywords: blog.tags };
   await writePage(path.join("blogs", blog.slug), pageHtml(template, {
     title: `${blog.title} | Christine Mosqueda`, description: blog.summary, pathname, type: "article", publishedTime: blog.date,
@@ -141,7 +144,7 @@ for (const blog of blogs) {
 
 for (const project of projects) {
   const pathname = `/projects/${project.slug}`;
-  const image = project.coverImage ? `${siteUrl}${project.coverImage}` : `${siteUrl}/og-image.png`;
+  const image = project.coverImage ? absoluteUrl(project.coverImage) : `${siteUrl}/og-image.png`;
   const schema = { "@context": "https://schema.org", "@type": "CreativeWork", name: project.title, description: project.description, author: person, url: `${siteUrl}${pathname}`, image, keywords: project.tools };
   await writePage(path.join("projects", project.slug), pageHtml(template, {
     title: `${project.title} Case Study | Christine Mosqueda`, description: project.description, pathname,

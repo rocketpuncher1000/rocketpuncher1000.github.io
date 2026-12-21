@@ -4,6 +4,8 @@ import {
   useCallback,
   type KeyboardEvent,
   type ChangeEvent,
+  type ClipboardEvent,
+  type DragEvent,
 } from "react";
 import {
   Bold,
@@ -23,10 +25,22 @@ import {
   Edit3,
   Columns2,
   Workflow,
+  ImageUp,
+  Loader2,
+  TriangleAlert,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { MarkdownPre } from "./MermaidDiagram";
+import {
+  IMAGE_ACCEPT,
+  UploadError,
+  articleImageUrl,
+  isAllowedFile,
+  readableName,
+  uploadFiles,
+  type UploadStatus,
+} from "../lib/mediaUpload";
 
 const editorMarkdownComponents = {
   pre: MarkdownPre,
@@ -55,6 +69,11 @@ export default function RichMarkdownEditor({
 }: RichMarkdownEditorProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("write");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const [uploadStatus, setUploadStatus] = useState<UploadStatus | null>(null);
+  const [uploadError, setUploadError] = useState("");
 
   // Compute live statistics
   const charCount = value.length;
@@ -165,6 +184,68 @@ export default function RichMarkdownEditor({
     },
     [value, onChange]
   );
+
+  // Upload images to Cloudinary and insert them as Markdown at the caret. Several files, pasted
+  // screenshots and dropped files all come through here; typing while an upload runs is safe because
+  // the latest text is read from a ref at the moment each image lands.
+  const insertImages = useCallback(
+    async (incoming: File[]) => {
+      const files = incoming.filter((file) => isAllowedFile(file, "article"));
+      if (!files.length) {
+        setUploadError("Only PNG, JPG, WebP or GIF images can be added to an article.");
+        return;
+      }
+      setUploadError("");
+      let position = textareaRef.current?.selectionStart ?? valueRef.current.length;
+      let altRange: [number, number] | null = null;
+
+      const place = (url: string, alt: string) => {
+        const text = valueRef.current;
+        const at = Math.min(position, text.length);
+        const before = text.slice(0, at);
+        const after = text.slice(at);
+        const lead = !before ? "" : before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+        const trail = !after ? "\n" : after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+        const markdown = `![${alt}](${articleImageUrl(url)})`;
+        const next = before + lead + markdown + trail + after;
+        valueRef.current = next;
+        onChange(next);
+        altRange = [before.length + lead.length + 2, before.length + lead.length + 2 + alt.length];
+        position = before.length + lead.length + markdown.length + trail.length;
+      };
+
+      try {
+        const uploaded = await uploadFiles(files, "article", {}, setUploadStatus);
+        uploaded.forEach((asset) => place(asset.url, readableName(asset.fileName) || "Image description"));
+      } catch (error) {
+        const failure = error as UploadError;
+        failure.uploaded?.forEach((asset) => place(asset.url, readableName(asset.fileName) || "Image description"));
+        setUploadError(failure.message);
+      }
+      // Select the last alt text so it can be replaced right away.
+      requestAnimationFrame(() => {
+        const range = altRange as [number, number] | null;
+        if (!range) return;
+        textareaRef.current?.focus();
+        textareaRef.current?.setSelectionRange(range[0], range[1]);
+      });
+    },
+    [onChange],
+  );
+
+  const handlePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const images = Array.from(event.clipboardData.files).filter((file) => file.type.startsWith("image/"));
+    if (!images.length) return;
+    event.preventDefault();
+    void insertImages(images);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLTextAreaElement>) => {
+    const files = Array.from(event.dataTransfer.files);
+    if (!files.length) return;
+    event.preventDefault();
+    void insertImages(files);
+  };
 
   // Keyboard shortcut handler
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -409,6 +490,28 @@ export default function RichMarkdownEditor({
           </button>
           <button
             type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploadStatus !== null}
+            title="Upload image (or paste / drop one into the text)"
+            className="rich-md-tool-btn"
+            aria-label="Upload image"
+          >
+            {uploadStatus ? <Loader2 size={14} className="animate-spin" /> : <ImageUp size={14} />}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={IMAGE_ACCEPT}
+            multiple
+            hidden
+            onChange={(event) => {
+              const files = Array.from(event.target.files ?? []);
+              event.target.value = "";
+              if (files.length) void insertImages(files);
+            }}
+          />
+          <button
+            type="button"
             onClick={() =>
               insertBlock(
                 "| Header 1 | Header 2 | Header 3 |\n| -------- | -------- | -------- |\n| Cell 1   | Cell 2   | Cell 3   |\n| Cell 4   | Cell 5   | Cell 6   |"
@@ -457,6 +560,8 @@ export default function RichMarkdownEditor({
               value={value}
               onChange={(e: ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
               onKeyDown={handleKeyDown}
+              onPaste={handlePaste}
+              onDrop={handleDrop}
               placeholder={placeholder}
               className="rich-md-textarea studio-mono"
               aria-label={label}
@@ -486,9 +591,34 @@ export default function RichMarkdownEditor({
         )}
       </div>
 
+      {(uploadStatus || uploadError) && (
+        <div
+          className={`rich-md-upload ${uploadError && !uploadStatus ? "rich-md-upload-error" : ""}`}
+          role={uploadError && !uploadStatus ? "alert" : "status"}
+        >
+          {uploadStatus ? (
+            <>
+              <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+              <span>
+                Uploading {uploadStatus.name}
+                {uploadStatus.total > 1 ? ` (${uploadStatus.index} of ${uploadStatus.total})` : ""} · {uploadStatus.percent}%
+              </span>
+            </>
+          ) : (
+            <>
+              <TriangleAlert size={13} aria-hidden="true" />
+              <span>{uploadError}</span>
+              <button type="button" onClick={() => setUploadError("")} aria-label="Dismiss upload message">
+                Dismiss
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       {/* Footer Info */}
       <div className="rich-md-footer flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-t border-[color:var(--orb-border)] bg-[color:var(--orb-panel)] text-[11px] font-mono text-[color:var(--orb-secondary)]">
-        <span>Markdown supported · GFM tables, checklists, Mermaid diagrams</span>
+        <span>Markdown supported · GFM tables, checklists, Mermaid diagrams · paste or drop images to upload</span>
         <span className="hidden sm:inline">Ctrl+B: Bold · Ctrl+I: Italic · Ctrl+K: Link · Tab: Indent</span>
       </div>
     </div>
