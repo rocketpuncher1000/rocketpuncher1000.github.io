@@ -1,9 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getAllProjects } from "../lib/content";
+import { toolCaseStudySlugs } from "../data/tools";
 
 export default function ProjectsSection() {
-  const [featured, ...projects] = getAllProjects();
+  // Case studies that belong to a released tool live under Tools instead.
+  const [featured, ...projects] = getAllProjects().filter((project) => !toolCaseStudySlugs.has(project.slug));
   if (!featured) return null;
 
   return (

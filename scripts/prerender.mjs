@@ -99,6 +99,9 @@ const blogs = allBlogs.filter((blog) => blog.draft !== true);
 const projects = allProjects
   .filter((project) => project.draft !== true)
   .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+const tools = JSON.parse(await readFile(path.join(root, "src", "data", "tools.json"), "utf8"));
+// Case studies that belong to a released tool are listed under Tools instead of Selected work.
+const toolCaseStudies = new Set(tools.map((tool) => tool.caseStudy).filter(Boolean));
 const person = {
   "@type": "Person", "@id": `${siteUrl}/#person`, name: "Christine Mosqueda",
   alternateName: ["Tine Mosqueda", "Rocket Puncher", "Christine Reisa Mosqueda", "rocketpuncher1000"],
@@ -119,7 +122,9 @@ const homeBody = `<main class="portfolio-prerender">
   <p>I map how people actually work, turn what I learn into product requirements, and test what gets built.</p>
   <p><a href="/rocket-puncher">Play Rocket Puncher</a></p>
   <h2 id="projects">Selected work</h2>
-  <ul>${projects.map((project) => `<li><a href="/projects/${project.slug}">${escapeHtml(project.title)}</a>: ${escapeHtml(project.description)}</li>`).join("")}</ul>
+  <ul>${projects.filter((project) => !toolCaseStudies.has(project.slug)).map((project) => `<li><a href="/projects/${project.slug}">${escapeHtml(project.title)}</a>: ${escapeHtml(project.description)}</li>`).join("")}</ul>
+  <h2 id="tools">Tools</h2>
+  <ul>${tools.map((tool) => `<li><strong>${escapeHtml(tool.name)}</strong> (${escapeHtml(tool.platform)}): ${escapeHtml(tool.summary)} ${tool.links.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join(" · ")}</li>`).join("")}</ul>
   <h2 id="blogs">Writing</h2>
   <ul>${blogs.map((blog) => `<li><a href="/blogs/${blog.slug}">${escapeHtml(blog.title)}</a>: ${escapeHtml(blog.summary)}</li>`).join("")}</ul>
   <h2 id="contact">Contact</h2>

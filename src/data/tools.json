@@ -1,0 +1,60 @@
+[
+  {
+    "slug": "wyzard",
+    "image": "/tools/wyzard.webp",
+    "imageAlt": "The Wyzard editor showing a magazine-style page next to the block library and inspector.",
+    "name": "Wyzard",
+    "summary": "A free, local-first visual studio for e-books, comics and editorial publications. Design on a blank canvas or a reflowable page, then export to Web, EPUB 3, PDF and CBZ.",
+    "platform": "Web · Browser extension",
+    "status": "In progress",
+    "caseStudy": "wyzard-the-reflowable-interactive-ebook-editorial-wysiwyg-designer",
+    "links": [
+      { "label": "Download", "kind": "download", "href": "https://github.com/rocketpuncher1000/wyzard/releases/latest", "primary": true },
+      { "label": "Source", "kind": "source", "href": "https://github.com/rocketpuncher1000/wyzard" },
+      { "label": "Case study", "kind": "case-study", "href": "/projects/wyzard-the-reflowable-interactive-ebook-editorial-wysiwyg-designer" }
+    ]
+  },
+  {
+    "slug": "notibai",
+    "image": "/tools/notibai.webp",
+    "imageAlt": "The NotiBai widget listing review requests, mentions and assignments, grouped by why each needs attention.",
+    "name": "NotiBai",
+    "summary": "A small always-on-top Windows widget that ranks your GitHub reviews, mentions and assignments by the projects you have cloned and the branch you are on.",
+    "platform": "Windows",
+    "status": "Pilot",
+    "caseStudy": null,
+    "links": [
+      { "label": "Website", "kind": "site", "href": "https://rocketpuncher1000.github.io/notibai/", "primary": true },
+      { "label": "Download", "kind": "download", "href": "https://github.com/rocketpuncher1000/notibai/releases/latest" },
+      { "label": "Source", "kind": "source", "href": "https://github.com/rocketpuncher1000/notibai" }
+    ]
+  },
+  {
+    "slug": "captix",
+    "image": "/tools/captix.webp",
+    "imageAlt": "Captix showing a recorded bug with its steps to reproduce, diagnostics and a failed network request.",
+    "name": "Captix",
+    "summary": "A local-first QA documentation companion. A tray app and a Chromium companion turn manual bug reports into Markdown, GitHub Issues, Notion pages, Google Docs and Playwright drafts.",
+    "platform": "Windows 10/11 · Chrome, Edge & Brave",
+    "status": "Early release",
+    "caseStudy": null,
+    "links": [
+      { "label": "Download", "kind": "download", "href": "https://github.com/rocketpuncher1000/captix-releases/releases/latest", "primary": true },
+      { "label": "Website", "kind": "site", "href": "https://rocketpuncher1000.github.io/captix-releases/" }
+    ]
+  },
+  {
+    "slug": "herdr-always-open",
+    "image": "/tools/herdr.webp",
+    "imageAlt": "Four terminal panes before a reboot and the same four panes after it, with the Claude Code and Codex sessions resumed automatically.",
+    "name": "herdr-always-open",
+    "summary": "Reboot your PC and every Herdr pane comes back running what it was running, including the exact Claude Code and Codex conversations.",
+    "platform": "Windows (Go) · Linux",
+    "status": "Stable",
+    "caseStudy": "herdr-always-open",
+    "links": [
+      { "label": "Source", "kind": "source", "href": "https://github.com/rocketpuncher1000/herdr-always-open", "primary": true },
+      { "label": "Case study", "kind": "case-study", "href": "/projects/herdr-always-open" }
+    ]
+  }
+]

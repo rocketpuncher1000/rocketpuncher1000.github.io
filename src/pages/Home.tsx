@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import ProjectsSection from "../components/ProjectsSection";
+import ToolsSection from "../components/ToolsSection";
 import BlogSection from "../components/BlogSection";
 import ExperienceSection from "../components/ExperienceSection";
 import ArtGallerySection from "../components/ArtGallerySection";
@@ -108,6 +109,7 @@ export default function Home() {
           </section>
           <div className="editorial-container">
             <ProjectsSection />
+            <ToolsSection />
             <BlogSection />
             <ExperienceSection />
             <ArtGallerySection />
