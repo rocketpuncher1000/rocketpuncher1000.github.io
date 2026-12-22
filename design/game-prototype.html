@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080f1a">
+<title>Rocket Puncher | Stylized flight deck prototype</title>
+<!--
+  PROTOTYPE: the /rocket-puncher game, restyled. Still a 2D isometric pixel-art flight deck, now stylized:
+  hue-shifted colour ramps, selective ink outlines, deck colour-coding, glowing consoles, distinct pilot, quiet crew.
+  Sprites come from game-kit.js (same file the brand board renders). Nothing in src/ is touched.
+  Controls: WASD / arrows, click or tap to walk, E to read a log, M ship map.   ?perf shows a frame-time readout.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400..700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --void: #060918; --panel: #0b1226; --glass: #0c1530; --edge: #6f9ecc66; --text: #eef4fc; --text2: #a9b9d4; --muted: #8fa2c2; --amber: #fbbf24; --acc: #3b82f6; --acc-d: #1e3a8a; --acc-l: #a5ccff;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; --pixel: "Silkscreen", "JetBrains Mono", monospace; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--void); color: var(--text); font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button, a { font: inherit; color: inherit; } :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .stage { position: fixed; inset: 0; overflow: hidden; touch-action: manipulation; }
+  #game { position: absolute; left: 0; top: 0; image-rendering: pixelated; cursor: crosshair; }
+  .scan { position: absolute; inset: 0; pointer-events: none; opacity: .35; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+  .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(3,5,16,.55)); }
+  .fade { position: absolute; inset: 0; background: var(--void); opacity: 0; pointer-events: none; transition: opacity .16s steps(4); }
+  .fade.on { opacity: 1; }
+
+  /* ---- HUD: glass panels, 3px accent bar, pixel corner brackets (same language as the site's rail and cards) ---- */
+  .hud { position: absolute; z-index: 5; inset: .6rem .6rem auto; display: grid; gap: .5rem; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+  .panel { position: relative; display: flex; align-items: center; gap: .8rem; min-height: 2.9rem; padding: .35rem .8rem; background: linear-gradient(145deg, #7eafd426, transparent 56%), var(--glass); border: 1px solid var(--edge); border-radius: .7rem; box-shadow: inset 0 1px 1px #d5eeff3a, 0 .3rem 1rem #0007; }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 7px; height: 7px; border: 0 solid var(--acc-l); pointer-events: none; opacity: .9; }
+  .panel::before { left: -1px; top: -1px; border-width: 2px 0 0 2px; border-top-left-radius: .7rem; } .panel::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: .7rem; }
+  .top { justify-content: space-between; }
+  .back { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; text-decoration: none; font: 500 .84rem var(--sans); color: var(--text2); } .back:hover { color: var(--text); }
+  .logo { display: inline-flex; align-items: center; gap: .55rem; font: 700 .95rem var(--pixel); letter-spacing: .14em; text-transform: uppercase; }
+  .logo i { width: 14px; height: 14px; background: conic-gradient(from 45deg, var(--amber), #d97706, var(--amber)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .deck { justify-content: space-between; flex-wrap: wrap; border-left: 3px solid var(--acc); }
+  .deck-id { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+  .num { display: grid; place-items: center; min-width: 2.4rem; height: 2.1rem; padding-inline: .4rem; background: var(--acc-d); color: var(--acc-l); border: 1px solid var(--acc); border-radius: .35rem; font: 700 1rem var(--pixel); letter-spacing: .08em; }
+  .deck h1 { margin: 0; font: 700 .86rem var(--pixel); letter-spacing: .14em; text-transform: uppercase; }
+  .deck p { margin: .1rem 0 0; font-size: .78rem; color: var(--text2); }
+  .chips { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: 0 .8rem; border: 1px solid var(--edge); border-radius: .55rem; background: #0a1128; font: 500 .76rem var(--mono); cursor: pointer; }
+  .chip:hover, .chip[aria-expanded="true"], .chip[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-d); color: #fff; }
+  .chip svg { flex: none; } .chip b { font-family: var(--pixel); font-weight: 400; color: var(--amber); letter-spacing: .06em; }
+
+  .pop { position: absolute; z-index: 6; right: .6rem; top: 7rem; width: min(21rem, calc(100% - 1.2rem)); padding: .5rem; border: 1px solid var(--edge); border-radius: .8rem; background: var(--glass); box-shadow: 0 .6rem 1.5rem #000a; }
+  .pop h2 { margin: .35rem .5rem .4rem; font: 700 .68rem var(--pixel); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .pop button { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 2.75rem; padding: 0 .6rem; border: 1px solid transparent; border-radius: .55rem; background: none; text-align: left; cursor: pointer; font-size: .88rem; }
+  .pop button:hover { background: #ffffff10; } .pop button[aria-current="true"] { border-color: var(--acc); }
+  .pop .sw { width: .7rem; height: .7rem; border-radius: 2px; flex: none; } .pop small { margin-left: auto; font: 500 .68rem var(--mono); color: var(--muted); }
+  .pop .done { color: #34d399; }
+
+  .prompt { position: absolute; z-index: 5; left: 50%; bottom: 3.3rem; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .7rem; min-height: 2.9rem; padding: 0 1.1rem 0 .55rem; border: 1px solid var(--amber); border-radius: .7rem; background: #1b1405ee; color: #fff; cursor: pointer; font: 600 .9rem var(--sans); box-shadow: 0 0 0 3px #fbbf2426, 0 .5rem 1.5rem #000a; }
+  .prompt kbd { display: grid; place-items: center; min-width: 1.9rem; height: 1.9rem; border-radius: .4rem; background: var(--amber); color: #1b1405; font: 700 .9rem var(--pixel); box-shadow: 0 2px 0 #a8560c; }
+  .help { position: absolute; z-index: 4; left: 0; right: 0; bottom: .9rem; margin: 0; text-align: center; font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); pointer-events: none; text-shadow: 0 1px 0 #000; }
+  .pills { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .pill { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: .4rem; padding: .18rem .5rem .2rem; border-radius: 99px; background: #070b1ce6; border: 1px solid var(--edge); font: 400 .6rem/1 var(--pixel); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; opacity: 0; transition: opacity .15s; will-change: transform; }
+  .pill.on { opacity: 1; } .pill i { width: .5rem; height: .5rem; border-radius: 2px; } .pill em { font-style: normal; color: var(--muted); }
+  .pill.you { border-color: var(--amber); color: var(--amber); opacity: 1; }
+  .toast { position: absolute; z-index: 7; left: 50%; top: 7rem; transform: translate(-50%, -8px); padding: .5rem .9rem; border-radius: .6rem; background: #0b2a1fee; border: 1px solid #34d399; color: #b4f4d6; font: 700 .7rem var(--pixel); letter-spacing: .1em; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  .dlg-wrap { position: absolute; z-index: 20; inset: 0; display: grid; place-items: center; padding: 1rem; background: #03061099; }
+  .dlg-wrap[hidden], .pop[hidden], .prompt[hidden] { display: none; }
+  .dlg { position: relative; width: min(30rem, 100%); padding: 1.3rem 1.4rem 1.2rem; background: linear-gradient(145deg, #7eafd422, transparent 50%), var(--glass); border: 1px solid var(--edge); border-top: 3px solid var(--acc); border-radius: .9rem; box-shadow: 0 1.5rem 3rem #000b; }
+  .dlg::before, .dlg::after { content: ""; position: absolute; width: 10px; height: 10px; border: 0 solid var(--acc-l); }
+  .dlg::before { left: -1px; bottom: -1px; border-width: 0 0 2px 2px; border-bottom-left-radius: .9rem; } .dlg::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: .9rem; }
+  .dlg .eyebrow { margin: 0; font: 700 .66rem var(--pixel); letter-spacing: .16em; text-transform: uppercase; color: var(--acc-l); }
+  .dlg h2 { margin: .5rem 0 .6rem; font-size: 1.6rem; letter-spacing: -.035em; line-height: 1.1; }
+  .dlg p.body { margin: 0; color: var(--text2); line-height: 1.55; }
+  .dlg .row { display: flex; gap: .6rem; margin-top: 1.2rem; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border-radius: .6rem; border: 1px solid var(--edge); background: #0a1128; text-decoration: none; font: 600 .86rem var(--sans); cursor: pointer; }
+  .btn.go { background: var(--amber); border-color: var(--amber); color: #1b1405; } .btn:hover { filter: brightness(1.12); }
+  .perf { position: fixed; z-index: 99; left: .6rem; bottom: .6rem; padding: .5rem .7rem; border-radius: .5rem; background: rgba(0,0,0,.8); color: #86efac; font: 500 .7rem/1.5 var(--mono); white-space: pre; pointer-events: none; }
+  @media (max-width: 40rem) { .chip span { display: none; } .chip { padding: 0 .65rem; } .deck p { display: none; } .help { font-size: .6rem; bottom: .6rem; } .prompt { bottom: 2.6rem; } .logo { font-size: .8rem; } }
+  @media (prefers-reduced-motion: reduce) { .fade, .pill, .toast { transition: none; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="application" aria-label="Rocket Puncher flight deck. Move with WASD or arrow keys, press E near a glowing console to read a log. The Logs button lists every log.">
+  <canvas id="game" aria-hidden="true"></canvas>
+  <div class="scan" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div>
+  <div class="pills" id="pills" aria-hidden="true"></div>
+  <div class="fade" id="fade" aria-hidden="true"></div>
+
+  <header class="hud" id="hud">
+    <div class="panel top">
+      <a class="back" href="banner-prototype.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Back to portfolio</a>
+      <span class="logo"><i aria-hidden="true"></i>Rocket Puncher</span>
+    </div>
+    <div class="panel deck" id="deckPanel">
+      <div class="deck-id"><span class="num" id="dnum">02</span><div><h1 id="dname">Central Deck</h1><p id="dhint"></p></div></div>
+      <div class="chips">
+        <button class="chip" id="bLogs" type="button" aria-expanded="false" aria-controls="pop"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 2h7l3 3v9H3zM6 7h5M6 10h5"/></svg><span>Logs</span> <b id="logCount">0/8</b></button>
+        <button class="chip" id="bCrew" type="button" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 4h4v4H5zM2 14v-3h10v3M11 5h3v3h-3"/></svg><span>Crew</span> <b id="crewCount">5</b></button>
+        <button class="chip" id="bMap" type="button" aria-expanded="false" aria-controls="pop"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 3l4 1 4-1 4 1v9l-4-1-4 1-4-1zM6 4v9M10 3v9"/></svg><span>Ship map</span></button>
+        <button class="chip" id="bFs" type="button" aria-label="Toggle full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="pop" id="pop" hidden></div>
+  <button class="prompt" id="prompt" type="button" hidden><kbd>E</kbd><span id="ptext"></span></button>
+  <p class="help" id="help">WASD / arrows move · click to walk · E read log · M ship map</p>
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="dlg-wrap" id="dlg" hidden>
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+      <p class="eyebrow" id="deye"></p><h2 id="dtitle"></h2><p class="body" id="dbody"></p>
+      <div class="row"><button class="btn go" id="dclose" type="button">Got it</button><a class="btn" id="dlink" href="#">Open on the portfolio</a></div>
+    </div>
+  </div>
+</div>
+
+<script src="game-kit.js"></script>
+<script>
+(() => {
+  const K = GameKit, { X, Y, PAL } = K, N = 10, M = 8, HW = 48, SLAB = 10;
+  const $ = id => document.getElementById(id), R = Math.round;
+  const stage = $('stage'), cv = $('game'), ctx = cv.getContext('2d', { alpha: false });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)'), perfOn = new URLSearchParams(location.search).has('perf');
+
+  /* ---------- content: logs (real copy from the site) ---------- */
+  const LOGS = {
+    about:      { t: 'About',                  h: 'System Analyst', b: 'I map how people actually work, turn what I learn into product requirements, and test what gets built.', link: 'banner-prototype.html#top' },
+    writing:    { t: 'Writing',                h: 'Latest dispatches', b: '“Dependency is how big companies win us over” (14 Dec 2026). Also: “Agentic Dev on an Android Tablet” and “How To Test Without Test Cases”.', link: 'banner-prototype.html#blogs' },
+    research:   { t: 'Research',               h: 'QuickEase 2.0', b: 'Quality validation for an AI study helper. The team scored 77.95 on the System Usability Scale and resolved four usability bottlenecks in the AI feedback loop.', link: 'banner-prototype.html#projects' },
+    projects:   { t: 'Projects',               h: 'Portfolio Custom CMS', b: 'An editor that publishes Markdown articles and projects through GitHub and Vercel, without editing the site by hand.', link: 'banner-prototype.html#projects' },
+    experience: { t: 'Experience',             h: 'Product Systems Analyst', b: 'AdaptiveHub, Jul 2026 to present: AI automation and documentation. Earlier: Creatives and Product Support Associate; Layout Artist & QA Intern at CK Children’s Publishing & Printing.', link: 'banner-prototype.html#experience' },
+    contact:    { t: 'Contact',                h: 'Open for comms', b: 'Email, LinkedIn and GitHub live in the footer. The one amber button on the site is “Send an inquiry”.', link: 'banner-prototype.html#contact' },
+    gallery:    { t: 'Art gallery',            h: 'Exhibition Hall', b: 'Branding, editorial layouts, illustration, and motion.', link: 'banner-prototype.html#gallery' },
+    aquarium:   { t: 'Aquarium',               h: 'GitHub tank', b: 'A living tank that shows GitHub contribution activity.', link: 'banner-prototype.html#top' },
+  };
+  const ORDER = ['about', 'writing', 'research', 'projects', 'experience', 'contact', 'gallery', 'aquarium'];
+  const read = new Set();
+
+  /* ---------- decks: props per deck (positions in tiles) ---------- */
+  const DECKS = {
+    central:  [{ k: 'console', id: 'about', x: 6.9, y: .15, long: 'x' }, { k: 'console', id: 'writing', x: 2.5, y: .15, long: 'x' }, { k: 'locker', x: .15, y: 1.2, long: 'y' }, { k: 'locker', x: .15, y: 2.45, long: 'y' }, { k: 'bench', x: .2, y: 5.2 }, { k: 'crate', x: 8.5, y: 6.1 }, { k: 'crate', x: 8.5, y: 5.05, h: 14 }],
+    research: [{ k: 'console', id: 'research', x: 2.6, y: .15, long: 'x' }, { k: 'console', id: 'projects', x: 6.9, y: .15, long: 'x' }, { k: 'holo', x: 6.7, y: 5.5 }, { k: 'locker', x: .15, y: 1.2, long: 'y' }, { k: 'locker', x: .15, y: 2.45, long: 'y' }, { k: 'crate', x: 8.5, y: 6.1 }],
+    bio:      [{ k: 'console', id: 'experience', x: 6.9, y: .15, long: 'x' }, { k: 'console', id: 'contact', x: .15, y: 5.0, long: 'y' }, { k: 'tank', id: 'aquarium', x: .15, y: 1.3 }, { k: 'plant', x: 4.6, y: .3 }, { k: 'plant', x: 9, y: 6.4 }, { k: 'plant', x: 3.6, y: 6.7 }],
+    gallery:  [{ k: 'console', id: 'gallery', x: 6.9, y: .15, long: 'x' }, { k: 'easel', x: 3.0, y: 1.8, art: ['#818cf8', '#f472b6', '#fbbf24', '#38bdf8'] }, { k: 'easel', x: 6.2, y: 5.1, art: ['#34d399', '#818cf8', '#fb7185', '#fde68a'] }, { k: 'easel', x: 9.4, y: 2.6, art: ['#38bdf8', '#fbbf24', '#a78bfa', '#f472b6'] }],
+  };
+  const SIZE = { console: p => p.long === 'x' ? [1.7, .8] : [.8, 1.7], locker: p => p.long === 'x' ? [1.1, .7] : [.7, 1.1], crate: () => [1, 1], bench: () => [.9, 2.2], tank: () => [1, 2.6], easel: () => [.24, 1.5], holo: () => [1.3, 1.3], plant: () => [.8, .8] };
+  const HGT = { console: 22, locker: 36, crate: 14, bench: 8, tank: 26, easel: 28, holo: 9, plant: 9 };
+
+  /* ---------- crew: fictional callsigns, not GitHub handles ---------- */
+  const CREW = [
+    { name: 'Juno', role: 'Navigator', suit: 'teal',   wp: [[3, 3.4], [7.5, 3.6], [5.5, 5.9]] },
+    { name: 'Pip',  role: 'Engineer',  suit: 'rose',   wp: [[2.5, 5.3], [4.8, 2.5], [7.8, 4.4]] },
+    { name: 'Moss', role: 'Botanist',  suit: 'lime',   wp: [[7.8, 3.2], [3.4, 4.4], [5.4, 6.4]] },
+    { name: 'Kes',  role: 'Medic',     suit: 'violet', wp: [[5.5, 2.4], [8, 4.8], [3, 6.2]] },
+    { name: 'Orbit', role: 'Cadet',    suit: 'teal',   wp: [[4, 5.2], [6.4, 3.0], [2.4, 3.2]] },
+  ];
+
+  /* ---------- state ---------- */
+  let deckKey = 'central', deck = PAL.decks.central, props = [], rects = [], inter = [], room = null, bg = null, W = 0, H = 0, S = 3, ox = 0, oy = 0, topPad = 0;
+  const cam = { x: 0, y: 0 }, pilot = { gx: 5.5, gy: 5.2, view: 'front', flip: false, moving: false, ph: 0, target: null }, crew = [], keys = new Set();
+  const sprites = { pilot: K.crewSet('pilot') }; ['teal', 'rose', 'lime', 'violet'].forEach(s => sprites[s] = K.crewSet(s));
+  let dialogOpen = false, popOpen = null, t = 0, showCrew = false, hoverCrew = -1, nearId = null;
+
+  /* ---------- baking ---------- */
+  function buildProps() {
+    props = []; rects = []; inter = [];
+    const A = deck.c;
+    for (const d of DECKS[deckKey]) {
+      const [w, dd] = SIZE[d.k](d), h = d.h || HGT[d.k], live = !!d.id && !read.has(d.id); let frames;
+      if (d.k === 'console') frames = [0, 1].map(f => K.makeConsole(A, live, d.long, f, w, dd, h));
+      else if (d.k === 'tank') frames = [0, 1].map(f => K.makeTank(A, f));
+      else if (d.k === 'locker') frames = [K.makeLocker(A, d.long)];
+      else if (d.k === 'crate') frames = [K.makeCrate(A, w, dd, h)];
+      else if (d.k === 'bench') frames = [K.makeBench(A)];
+      else if (d.k === 'easel') frames = [K.makeEasel(d.art)];
+      else if (d.k === 'holo') frames = [K.makeHolo(A)];
+      else frames = [K.makePlant(A)];
+      const p = { ...d, w, d: dd, h, frames, key: d.x + w / 2 + d.y + dd / 2 }; props.push(p);
+      rects.push({ x0: d.x, y0: d.y, x1: d.x + w, y1: d.y + dd });
+      if (d.id) inter.push({ id: d.id, p, cx: d.x + w / 2, cy: d.y + dd / 2, fx: d.long === 'y' || d.k === 'tank' ? d.x + w + .75 : d.x + w / 2, fy: d.long === 'y' || d.k === 'tank' ? d.y + dd / 2 : d.y + dd + .75 });
+    }
+  }
+  const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >> 13)) * 1274126177 | 0; return ((h ^ (h >> 16)) >>> 0) / 4294967295; };
+  const DIG = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '111', '001', '111'] };
+  function floorColor(gx, gy, px, py) {
+    const A = deck.c, ti = Math.floor(gx), tj = Math.floor(gy), fx = gx - ti, fy = gy - tj, odd = (ti + tj) & 1;
+    let c = gy >= 3 && gy < 5 ? PAL.lane[odd] : PAL.floor[odd];
+    if (fx < .07 || fy < .07) c = PAL.seam;
+    if (Math.abs(gy - 4) < .045 && ((gx * 2) | 0) % 2 === 0 && gx > .6 && gx < N - .6) c = A[1];                  /* lane dashes */
+    const d = Math.hypot(gx - 5.5, gy - 4); if (d > 1.28 && d < 1.4) c = A[0]; else if (d >= 1.4 && d < 1.5) c = A[1]; else if (d < 1.28 && d > 1.05 && ((Math.atan2(gy - 4, gx - 5.5) * 6) | 0) % 2 === 0) c = A[0];  /* landing pad */
+    if (gx > N - .1 || gy > M - .1) c = A[1];                                                                       /* rim light */
+    if ((gx < .5 || gy < .5) && ((px + py) & 1)) c = PAL.seam;                                                      /* wall-contact dither */
+    for (const r of rects) if (gx > r.x0 - .05 && gx < r.x1 + .45 && gy > r.y0 - .05 && gy < r.y1 + .45 && ((px + py) & 1)) { c = PAL.seam; break; }   /* soft dithered contact shadows */
+    return c;
+  }
+  const WIN = { L: [[30, 80]], R: [[22, 60], [78, 110]] };
+  function wallColor(z, k, side) {
+    const A = deck.c, H = PAL.hull, lit = side === 'R', base = lit ? H[3] : H[2], dark = lit ? H[2] : H[1], light = lit ? H[4] : H[3];
+    if (z >= HW - 2) return z === HW - 1 ? H[5] : H[4];
+    if (z < 5) return z === 4 ? H[0] : dark;
+    if (z === 5) return A[2]; if (z === 6) return A[1]; if (z === 7) return ((k + z) & 1) ? A[0] : dark;            /* glowing light strip */
+    for (const [a, b] of WIN[side]) if (k >= a && k <= b && z >= 15 && z <= HW - 9) {
+      if (k <= a + 1 || k >= b - 1 || z <= 16 || z >= HW - 10) return (k <= a + 1 || z >= HW - 10) ? H[5] : H[1];
+      const hv = hash(k, z); if (hv > .985) return '#e2f1ff'; if (hv > .96) return '#7f95ff';
+      if (((k - z) % 31 + 31) % 31 < 2) return '#1c2c70';
+      return z > 34 ? '#1a2468' : z > 26 ? '#222a7c' : '#2b2c8a';
+    }
+    if (side === 'R' && k >= 5 && k <= 26 && z >= 20 && z <= 36) {                                                    /* deck number plate */
+      if (k === 5 || k === 26 || z === 20 || z === 36) return A[1];
+      const kx = k - 8, kz = 34 - z, di = kx >= 0 && kx < 6 ? 0 : kx >= 8 && kx < 14 ? 1 : -1;
+      if (di >= 0 && kz >= 0 && kz < 10) { const g = DIG[deck.n[di]]; if (g && g[kz >> 1][(kx - di * 8) >> 1] === '1') return A[2]; }
+      return PAL.ink;
+    }
+    const m = (k / 24) % 1; if (m < .03) return dark; if (m < .06) return light;                                       /* panel seams */
+    if (z > HW - 9 && z < HW - 3 && ((k + z) & 1)) return light;
+    if (side === 'R' && z > 9 && z < 13 && k % 12 < 2) return H[1];                                                  /* vents */
+    return base;
+  }
+  function bakeRoom() {
+    const Wd = (N + M) * X + 8, Hd = HW + (N + M) * Y + SLAB + 8, c = K.mk(Wd, Hd), x = c.getContext('2d'), lx = M * X + 4, ly = HW + 4;
+    const put = (px, py, col) => { x.fillStyle = col; x.fillRect(lx + px, ly + py, 1, 1); };
+    for (let sy = 0; sy < (N + M) * Y; sy++) for (let sx = -M * X; sx < N * X; sx++) {
+      const dx = sx + .5, dy = sy + .5, gx = (dx / X + dy / Y) / 2, gy = (dy / Y - dx / X) / 2;
+      if (gx >= 0 && gx < N && gy >= 0 && gy < M) put(sx, sy, floorColor(gx, gy, sx, sy));
+    }
+    for (let k = 0; k < M * X; k++) { const base = R((k + .5) / 2); for (let z = 0; z < HW; z++) put(-k - 1, base - 1 - z, wallColor(z, k, 'L')); }
+    for (let k = 0; k < N * X; k++) { const base = R((k + .5) / 2); for (let z = 0; z < HW; z++) put(k, base - 1 - z, wallColor(z, k, 'R')); }
+    const H = PAL.hull, A = deck.c;
+    for (let k = 0; k < N * X; k++) { const sx = k - M * X, b = R((k + .5) / 2 + M * Y); for (let t2 = 0; t2 < SLAB; t2++) put(sx, b + t2, t2 === 0 ? A[1] : t2 === SLAB - 1 ? H[0] : (k % 24 < 2 && t2 === 4) ? H[5] : H[3]); }
+    for (let k = 0; k < M * X; k++) { const sx = (N - M) * X + k, b = R((N + M) * Y - (k + .5) / 2); for (let t2 = 0; t2 < SLAB; t2++) put(sx, b + t2, t2 === 0 ? A[0] : t2 === SLAB - 1 ? H[0] : H[1]); }
+    K.outline(c, PAL.ink); return { c, lx, ly };
+  }
+  const ORD = [[0, 8], [12, 4], [3, 11], [15, 7], [1, 9], [13, 5], [2, 10], [14, 6]];
+  function bakeSpace() {
+    const c = K.mk(W, H), x = c.getContext('2d'), id = x.createImageData(W, H), d = id.data, tone = PAL.space.map(K.hex), bay = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], A = K.hex(deck.c[0]);
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+      const thr = bay[(y & 3) * 4 + (xx & 3)] / 16;
+      let v = y / H * 1.6;                                                                                          /* vertical ramp, ordered-dither between tones */
+      const n1 = Math.max(0, 1 - Math.hypot((xx - W * .78) / (W * .5), (y - H * .25) / (H * .55)));                  /* violet nebula */
+      const n2 = Math.max(0, 1 - Math.hypot((xx - W * .2) / (W * .45), (y - H * .8) / (H * .5)));                    /* deck-tinted nebula */
+      let col = tone[Math.min(3, Math.floor(v + thr * .9))]; if (v < 0) col = tone[0];
+      if (n1 * 1.6 > thr + .35) col = [38, 28, 92]; if (n2 * 1.5 > thr + .45) col = A;
+      const i = (y * W + xx) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+    }
+    x.putImageData(id, 0, 0);
+    const planet = ringedPlanet(Math.max(16, Math.min(30, R(W * .085)))); x.drawImage(planet, R(W * .14 - planet.width / 2), R(H * .66 - planet.height / 2));
+    const moon = K.mk(21, 21), mx = moon.getContext('2d'), mr = 9; for (let yy = -mr; yy <= mr; yy++) for (let xx = -mr; xx <= mr; xx++) { const dd = xx * xx + yy * yy; if (dd > mr * mr) continue; const lt = Math.max(0, -.5 * xx / mr - .6 * yy / mr + .5 * Math.sqrt(1 - dd / (mr * mr))); let ci = Math.min(3, Math.round(lt * 3.6)); if (hash(xx + 99, yy + 7) > .93 && ci > 0) ci--; mx.fillStyle = PAL.moon[ci]; mx.fillRect(xx + 10, yy + 10, 1, 1); }
+    K.outline(moon, PAL.ink); x.drawImage(moon, R(W * .88), R(H * .3));
+    return c;
+  }
+  function ringedPlanet(r) {
+    const cc = Math.ceil(r * 1.9), size = cc * 2 + 1, s = K.mk(size, size), x = s.getContext('2d'), SC = [1.34, 1.6, 1.74];
+    const ring = (a0, a1) => SC.forEach((sc, k) => { x.fillStyle = PAL.ring[k]; for (let a = a0; a <= a1; a += .7 / (r * sc)) { const u = Math.cos(a) * r * sc, v = Math.sin(a) * r * sc * .3, tl = -.38; x.fillRect(cc + R(u * Math.cos(tl) - v * Math.sin(tl)), cc + R(u * Math.sin(tl) + v * Math.cos(tl)), 1, 1); } });
+    ring(Math.PI, Math.PI * 2);
+    for (let y = -r; y <= r; y++) for (let xx = -r; xx <= r; xx++) { const d = (xx * xx + y * y) / (r * r); if (d > 1) continue; const depth = Math.sqrt(1 - d), light = Math.max(0, -.44 * xx / r - .57 * y / r + .66 * depth), bands = Math.sin(y * .7 / (r / 30 + .5) + xx * .2 + depth * 3);
+      x.fillStyle = PAL.planet[Math.min(5, Math.round(light * 4.8 + (bands > .55 ? 1 : 0)))]; x.fillRect(cc + xx, cc + y, 1, 1); }
+    ring(0, Math.PI); return K.outline(s, PAL.ink);
+  }
+  const stars = Array.from({ length: 70 }, (_, i) => ({ x: (i * .618034 + .07) % 1, y: (i * .414214 + .13) % 1, l: i % 3 }));
+  const beacon = (c1, c2) => { const c = K.mk(11, 13), x = c.getContext('2d'); ['     a     ', '    aea    ', '   aeeea   ', '  aeeweea  ', ' aeeewwwea ', '  aeeweea  ', '   aeeea   ', '    aea    ', '     a     '].forEach((row, y) => { for (let i = 0; i < 11; i++) { const ch = row[i]; if (ch === ' ') continue; x.fillStyle = ch === 'a' ? c1 : ch === 'e' ? c2 : '#fffbea'; x.fillRect(i, y + 2, 1, 1); } }); return K.outline(c, PAL.ink); };
+  const BEACON = beacon('#b45309', '#fbbf24'), DONE = beacon('#047857', '#34d399');
+
+  function layout() {
+    const cw = stage.clientWidth, ch = stage.clientHeight;
+    S = cw < 520 ? 2 : cw < 900 ? 3 : Math.min(5, Math.max(3, Math.floor(cw / 360)));
+    W = Math.ceil(cw / S); H = Math.ceil(ch / S); cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px';
+    topPad = Math.ceil($('hud').getBoundingClientRect().bottom / S) + 2;
+    const cy = (topPad + H) / 2; ox = R(W / 2 - (N - M) * X / 2); oy = R(cy - ((N + M) * Y + SLAB - HW) / 2); oy = Math.max(oy, topPad + HW + 2 - 14);
+    bg = bakeSpace(); rebakeDeck();
+  }
+  function rebakeDeck() { buildProps(); room = bakeRoom(); }
+
+  /* ---------- helpers ---------- */
+  const sx = (gx, gy) => ox + (gx - gy) * X, sy = (gx, gy) => oy + (gx + gy) * Y;
+  const blocked = (px, py, r = .27) => { if (px < r || px > N - r || py < r || py > M - r) return true; for (const q of rects) if (px > q.x0 - r && px < q.x1 + r && py > q.y0 - r && py < q.y1 + r) return true; return false; };
+  function step(e, dx, dy) { let moved = false; if (!blocked(e.gx + dx, e.gy)) { e.gx += dx; moved = true; } if (!blocked(e.gx, e.gy + dy)) { e.gy += dy; moved = true; } return moved; }
+  function face(e, vx, vy) { const sxv = vx - vy, syv = vx + vy; e.view = syv < -.01 ? 'back' : 'front'; if (Math.abs(sxv) > .01) e.flip = sxv < 0; }
+
+  /* ---------- update ---------- */
+  function update(dt) {
+    t += dt;
+    let vx = 0, vy = 0;
+    if (!dialogOpen) {
+      if (keys.has('arrowup') || keys.has('w')) { vx--; vy--; } if (keys.has('arrowdown') || keys.has('s')) { vx++; vy++; }
+      if (keys.has('arrowright') || keys.has('d')) { vx++; vy--; } if (keys.has('arrowleft') || keys.has('a')) { vx--; vy++; }
+    }
+    let moved = false;
+    if (vx || vy) { pilot.target = null; const l = Math.hypot(vx, vy); vx /= l; vy /= l; moved = step(pilot, vx * 3.4 * dt, vy * 3.4 * dt); face(pilot, vx, vy); }
+    else if (pilot.target && !dialogOpen) {
+      const dx = pilot.target.gx - pilot.gx, dy = pilot.target.gy - pilot.gy, l = Math.hypot(dx, dy);
+      if (l < .12) pilot.target = null; else { vx = dx / l; vy = dy / l; moved = step(pilot, vx * 3.4 * dt, vy * 3.4 * dt); face(pilot, vx, vy); if (!moved) pilot.target = null; }
+    }
+    pilot.moving = moved; if (moved) pilot.ph += dt * 9;
+    for (const c of crew) {                                                                                       /* crew wander between waypoints and pause */
+      if (c.wait > 0) { c.wait -= dt; c.moving = false; continue; }
+      const w = c.wp[c.i], dx = w[0] - c.gx, dy = w[1] - c.gy, l = Math.hypot(dx, dy);
+      if (l < .1) { c.i = (c.i + 1) % c.wp.length; c.wait = 2 + hash(c.i, c.n) * 4; c.moving = false; continue; }
+      c.moving = true; c.ph += dt * 7; c.gx += dx / l * 1.3 * dt; c.gy += dy / l * 1.3 * dt; face(c, dx / l, dy / l);
+    }
+    nearId = null; let best = 1.9; for (const it of inter) { const d = Math.hypot(pilot.gx - it.fx, pilot.gy - it.fy) * .8 + Math.hypot(pilot.gx - it.cx, pilot.gy - it.cy) * .2; if (d < best) { best = d; nearId = it.id; } }
+    const pr = $('prompt'); const show = !!nearId && !dialogOpen && !popOpen; if (pr.hidden === show) { pr.hidden = !show; } if (show && pr.dataset.id !== nearId) { pr.dataset.id = nearId; $('ptext').textContent = (read.has(nearId) ? 'Read again · ' : 'Read log · ') + LOGS[nearId].t; }
+    /* camera: only needed when the room is wider than the screen (phones) */
+    const rl = ox - M * X, rr = ox + N * X, psx = sx(pilot.gx, pilot.gy), tcx = rr - rl > W - 8 ? Math.max(W - 4 - rr, Math.min(4 - rl, W / 2 - psx)) : 0;
+    const rt = oy - HW, rb = oy + (N + M) * Y + SLAB, psy = sy(pilot.gx, pilot.gy), tcy = rb - rt > H - topPad - 4 ? Math.max(H - 4 - rb, Math.min(topPad - rt, (topPad + H) / 2 - psy)) : 0;
+    cam.x += (tcx - cam.x) * .18; cam.y += (tcy - cam.y) * .18;
+  }
+
+  /* ---------- draw ---------- */
+  const spr = (s, gx, gy, flip, dy) => { const x = R(sx(gx, gy)), y = R(sy(gx, gy)) + (dy || 0); if (!flip) ctx.drawImage(s.c, x - s.ax, y - s.ay); else { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(s.c, -(s.c.width - s.ax) + 0, y - s.ay); ctx.restore(); } };
+  const anim = () => (reduce.matches ? 0 : 1);
+  function drawChar(e, set) {
+    const f = e.moving ? (Math.floor(e.ph) % 2 ? 'a' : 'b') : 'idle', bob = e.moving && Math.floor(e.ph * 2) % 2 ? -1 : 0, s = set[e.view][f];
+    ctx.fillStyle = 'rgba(5,8,26,.55)'; const fx = R(sx(e.gx, e.gy)), fy = R(sy(e.gx, e.gy)); ctx.fillRect(fx - 4, fy - 2, 8, 2); ctx.fillRect(fx - 3, fy - 3, 6, 1); ctx.fillRect(fx - 3, fy, 6, 1);
+    spr(s, e.gx, e.gy, e.flip, bob);
+  }
+  function draw() {
+    ctx.drawImage(bg, 0, 0);
+    for (const s of stars) { const sp = [.5, 1.2, 2.4][s.l] * anim(), x = R(((s.x * (W + 4) - t * sp) % (W + 4) + W + 4) % (W + 4)) - 2, y = R(s.y * H * .9), tw = anim() && ((t * 1.3 + s.x * 40) % 6) < .18; ctx.fillStyle = tw ? '#ffffff' : ['#3a4f9a', '#7c93e0', '#cfe0ff'][s.l]; ctx.fillRect(x, y, 1, 1); if (tw && s.l === 2) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); } }
+    ctx.save(); ctx.translate(R(cam.x), R(cam.y));
+    ctx.drawImage(room.c, ox - room.lx, oy - room.ly);
+    const fr = Math.floor(t * 2) % 2, A = deck.c;
+    for (const it of inter) if (!read.has(it.id) && anim() && ((t * 3) | 0) % 2 === 0) {                        /* pulsing floor ring on unread logs */
+      ctx.fillStyle = PAL.amber[1]; for (let a = 0; a < 6.28; a += .42) { const gx = it.fx + Math.cos(a) * .7, gy = it.fy + Math.sin(a) * .7; ctx.fillRect(R(sx(gx, gy)), R(sy(gx, gy)), 2, 1); } }
+    const list = props.map(p => ({ k: p.key, p })).concat([{ k: pilot.gx + pilot.gy + .001, e: pilot, s: sprites.pilot }], crew.map(c => ({ k: c.gx + c.gy, e: c, s: sprites[c.suit] })));
+    list.sort((a, b) => a.k - b.k);
+    for (const o of list) {
+      if (o.p) { const s = o.p.frames[o.p.frames.length > 1 ? fr : 0]; spr(s, o.p.x, o.p.y); if (o.p.k === 'holo') drawHolo(o.p, A); if (o.p.id) drawBeacon(o.p); }
+      else drawChar(o.e, o.s);
+    }
+    const bobY = anim() ? Math.round(Math.sin(t * 5)) : 0, px = R(sx(pilot.gx, pilot.gy)), py = R(sy(pilot.gx, pilot.gy)) - 23 + bobY;      /* pilot marker */
+    ctx.fillStyle = PAL.ink; ctx.fillRect(px - 3, py - 1, 7, 1); ctx.fillRect(px - 2, py, 5, 1); ctx.fillRect(px - 1, py + 1, 3, 1); ctx.fillRect(px, py + 2, 1, 1);
+    ctx.fillStyle = PAL.amber[1]; ctx.fillRect(px - 2, py - 1, 5, 1); ctx.fillRect(px - 1, py, 3, 1); ctx.fillRect(px, py + 1, 1, 1);
+    const ant = anim() && ((t * 2) | 0) % 2 === 0; ctx.fillStyle = ant ? '#fffbea' : PAL.amber[0]; ctx.fillRect(px + (pilot.flip ? 2 : -2), py + 4, 1, 1);
+    ctx.restore();
+  }
+  function drawBeacon(p) {
+    const x = R(sx(p.x + p.w / 2, p.y + p.d / 2) - 5), y = R(sy(p.x + p.w / 2, p.y + p.d / 2) - p.h - 15 + (anim() ? Math.sin(t * 3 + p.x) * 2 : 0)); ctx.drawImage(read.has(p.id) ? DONE : BEACON, x, y);
+  }
+  function drawHolo(p, A) {
+    const cx = R(sx(p.x + .65, p.y + .65)), cy = R(sy(p.x + .65, p.y + .65)) - 20 + (anim() ? R(Math.sin(t * 2) * 1.5) : 0), ph = (t * 3) | 0;
+    ctx.fillStyle = A[1]; for (let i = 0; i < 5; i++) { const w2 = 2 + (i < 3 ? i * 2 : (4 - i) * 2); ctx.fillRect(cx - w2, cy - 5 + i * 2, w2 * 2, 1); }
+    ctx.fillStyle = A[2]; ctx.fillRect(cx - 1 + (ph % 3) - 1, cy - 1, 2, 2); ctx.fillStyle = A[0]; ctx.fillRect(cx - 7, cy + 6, 14, 1);
+  }
+
+  /* ---------- DOM layer: crew name pills (only near or hovered), HUD, dialogs ---------- */
+  const pillsEl = $('pills'), youPill = Object.assign(document.createElement('div'), { className: 'pill you' });
+  youPill.innerHTML = '<i style="background:#fbbf24"></i>You'; pillsEl.appendChild(youPill);
+  function setupCrew() {
+    crew.length = 0; pillsEl.querySelectorAll('.pill:not(.you)').forEach(n => n.remove());
+    CREW.forEach((c, n) => { const o = { ...c, n, gx: c.wp[0][0], gy: c.wp[0][1], view: 'front', flip: false, moving: false, ph: n * 2, i: 1, wait: n * .7 }; const el = document.createElement('div'); el.className = 'pill'; el.innerHTML = `<i style="background:${K.SUITS[c.suit].b}"></i>${c.name} <em>${c.role}</em>`; pillsEl.appendChild(el); o.el = el; crew.push(o); });
+    $('crewCount').textContent = crew.length;
+  }
+  function placePills() {
+    const place = (el, gx, gy, up) => { el.style.transform = `translate(${R((sx(gx, gy) + cam.x) * S)}px, ${R((sy(gx, gy) + cam.y - up) * S)}px) translate(-50%, -100%)`; };
+    place(youPill, pilot.gx, pilot.gy, 26);
+    crew.forEach((c, i) => { const d = Math.hypot(pilot.gx - c.gx, pilot.gy - c.gy); c.el.classList.toggle('on', showCrew || d < 1.7 || hoverCrew === i); place(c.el, c.gx, c.gy, 22); });
+  }
+  const hudDeck = () => { const r = stage.style; r.setProperty('--acc', deck.c[1]); r.setProperty('--acc-d', deck.c[0]); r.setProperty('--acc-l', deck.c[2]); $('dnum').textContent = deck.n; $('dname').textContent = deck.name; $('dhint').textContent = deck.hint; document.querySelector('meta[name=theme-color]').content = '#080f1a'; };
+  const logCount = () => { $('logCount').textContent = read.size + '/' + ORDER.length; };
+  function switchDeck(key) {
+    if (key === deckKey) return closePop(); closePop(); $('fade').classList.add('on');
+    setTimeout(() => { deckKey = key; deck = PAL.decks[key]; pilot.gx = 5.5; pilot.gy = 5.0; pilot.target = null; pilot.view = 'back'; hudDeck(); bg = bakeSpace(); rebakeDeck(); setupCrew(); setTimeout(() => $('fade').classList.remove('on'), 60); }, reduce.matches ? 0 : 170);
+  }
+  const deckOfLog = id => Object.keys(DECKS).find(k => DECKS[k].some(p => p.id === id));
+  function openLog(id) {
+    const L = LOGS[id]; dialogOpen = true; keys.clear(); $('prompt').hidden = true; closePop();
+    $('deye').textContent = 'Log ' + String(ORDER.indexOf(id) + 1).padStart(2, '0') + ' / ' + L.t; $('dtitle').textContent = L.h; $('dbody').textContent = L.b; $('dlink').href = L.link; $('dlg').hidden = false; $('dclose').focus();
+    if (!read.has(id)) { read.add(id); logCount(); toast('Log ' + read.size + ' of ' + ORDER.length + ' recorded'); buildProps(); }
+  }
+  function closeLog() { dialogOpen = false; $('dlg').hidden = true; stage.focus(); }
+  let toastT = 0; function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
+  function closePop() { popOpen = null; $('pop').hidden = true; $('bLogs').setAttribute('aria-expanded', 'false'); $('bMap').setAttribute('aria-expanded', 'false'); }
+  function openPop(kind) {
+    if (popOpen === kind) return closePop(); closePop(); popOpen = kind; const el = $('pop'); el.hidden = false;
+    if (kind === 'map') { el.innerHTML = '<h2>Ship map</h2>' + Object.values(PAL.decks).sort((a, b) => b.n - a.n).map(d => `<button type="button" data-deck="${d.id}" ${d.id === deckKey ? 'aria-current="true"' : ''}><span class="sw" style="background:${d.c[1]}"></span>Deck ${d.n} · ${d.name}</button>`).join(''); $('bMap').setAttribute('aria-expanded', 'true'); }
+    else { el.innerHTML = '<h2>Mission logs</h2>' + ORDER.map(id => `<button type="button" data-log="${id}"><span class="sw" style="background:${PAL.decks[deckOfLog(id)].c[1]}"></span>${LOGS[id].t}<small class="${read.has(id) ? 'done' : ''}">${read.has(id) ? 'read' : 'Deck ' + PAL.decks[deckOfLog(id)].n}</small></button>`).join(''); $('bLogs').setAttribute('aria-expanded', 'true'); }
+    el.querySelector('button').focus();
+  }
+
+  /* ---------- input ---------- */
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (dialogOpen) { if (k === 'escape') closeLog(); return; }
+    if (k === 'escape') { closePop(); return; }
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) && !(e.target.closest && e.target.closest('.pop'))) e.preventDefault();
+    if (k === 'e' || (k === 'enter' && e.target === document.body)) { if (nearId) { openLog(nearId); e.preventDefault(); } return; }
+    if (k === 'm') { openPop('map'); return; }
+    keys.add(k);
+  });
+  addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
+  function toGrid(ev) { const r = cv.getBoundingClientRect(), lx = (ev.clientX - r.left) / S - cam.x - ox, ly = (ev.clientY - r.top) / S - cam.y - oy; return { gx: (lx / X + ly / Y) / 2, gy: (ly / Y - lx / X) / 2 }; }
+  cv.addEventListener('pointerdown', ev => {
+    if (dialogOpen) return; closePop(); const g = toGrid(ev);
+    const it = inter.find(i => g.gx > i.p.x - .3 && g.gx < i.p.x + i.p.w + .3 && g.gy > i.p.y - .4 && g.gy < i.p.y + i.p.d + .6) || inter.find(i => { const bx = sx(i.cx, i.cy) + cam.x, by = sy(i.cx, i.cy) + cam.y - i.p.h - 12, r = cv.getBoundingClientRect(); return Math.hypot((ev.clientX - r.left) / S - bx, (ev.clientY - r.top) / S - by) < 9; });
+    pilot.target = it ? { gx: it.fx, gy: it.fy } : { gx: Math.max(.5, Math.min(N - .5, g.gx)), gy: Math.max(.5, Math.min(M - .5, g.gy)) };
+  });
+  cv.addEventListener('pointermove', ev => { if (ev.pointerType === 'touch') return; const r = cv.getBoundingClientRect(), mx = (ev.clientX - r.left) / S - cam.x, my = (ev.clientY - r.top) / S - cam.y; hoverCrew = crew.findIndex(c => Math.abs(mx - sx(c.gx, c.gy)) < 7 && my < sy(c.gx, c.gy) + 2 && my > sy(c.gx, c.gy) - 20); });
+  $('prompt').addEventListener('click', () => nearId && openLog(nearId));
+  $('dclose').addEventListener('click', closeLog); $('dlg').addEventListener('pointerdown', e => { if (e.target === $('dlg')) closeLog(); });
+  $('bLogs').addEventListener('click', () => openPop('logs')); $('bMap').addEventListener('click', () => openPop('map'));
+  $('bCrew').addEventListener('click', () => { showCrew = !showCrew; $('bCrew').setAttribute('aria-pressed', showCrew); });
+  $('bFs').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else stage.requestFullscreen && stage.requestFullscreen(); });
+  $('pop').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.deck) switchDeck(b.dataset.deck); else if (b.dataset.log) { const id = b.dataset.log, dk = deckOfLog(id); if (dk !== deckKey) { switchDeck(dk); setTimeout(() => openLog(id), 260); } else openLog(id); } });
+
+  /* ---------- loop: 30 fps cap, pauses when the tab is hidden ---------- */
+  const stats = window.__game = { frames: 0, ms: 0, max: 0, W: 0, H: 0 }; let last = 0, raf = 0, perfEl = null, pT = performance.now(), pF = 0, pM = 0;
+  if (perfOn) { perfEl = Object.assign(document.createElement('div'), { className: 'perf' }); document.body.appendChild(perfEl); }
+  function tick(now) {
+    raf = requestAnimationFrame(tick); const el = now - last; if (el < 30) return; last = now;
+    const t0 = performance.now(); update(Math.min(el, 80) / 1000); draw(); placePills();
+    const ms = performance.now() - t0; stats.frames++; stats.ms += ms; stats.max = Math.max(stats.max, ms); stats.W = W; stats.H = H;
+    if (perfEl) { pF++; pM += ms; if (now - pT > 1000) { perfEl.textContent = `fps ${pF}\ndraw ${(pM / pF).toFixed(2)} ms\ncanvas ${W}x${H}  x${S}`; pT = now; pF = 0; pM = 0; } }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; raf = requestAnimationFrame(tick); } });
+  new ResizeObserver(() => { layout(); }).observe(stage);
+
+  hudDeck(); logCount(); setupCrew(); layout();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
+  /* debug hooks for design review only */
+  window.__debug = { openLog, switchDeck, teleport: (gx, gy) => { pilot.gx = gx; pilot.gy = gy; }, setView: (v, f) => { pilot.view = v; pilot.flip = !!f; } };
+  raf = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

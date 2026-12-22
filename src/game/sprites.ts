@@ -1,4 +1,4 @@
-import { PALETTE } from "./palette";
+import { PALETTE, SUITS, type SuitName } from "./palette";
 
 type Glyph = { w: number; rows: number[] };
 
@@ -65,25 +65,6 @@ function pxRect(
   ctx.fillStyle = color;
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   ctx.globalAlpha = 1;
-}
-
-function outlinedBox(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  body: string,
-  topHighlight: string,
-  bottomShadow: string,
-  outline: string = PALETTE.hull.ink,
-): void {
-  pxRect(ctx, x, y, w, h, outline);
-  pxRect(ctx, x + 1, y + 1, w - 2, h - 2, body);
-  if (w > 2 && h > 3) {
-    pxRect(ctx, x + 1, y + 1, w - 2, 1, topHighlight);
-    pxRect(ctx, x + 1, y + h - 2, w - 2, 1, bottomShadow);
-  }
 }
 
 export function measurePixelText(text: string, scale = 1): number {
@@ -177,142 +158,247 @@ function drawStarfieldSlice(
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Baked pixel art. Everything below is drawn once into small canvases and then blitted.
+// ---------------------------------------------------------------------------------------------
+
+function makeCanvas(width: number, height: number): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+function hexToRgb(color: string): [number, number, number] {
+  return [parseInt(color.slice(1, 3), 16), parseInt(color.slice(3, 5), 16), parseInt(color.slice(5, 7), 16)];
+}
+
+/** Adds a 1px ink outline around every opaque pixel's empty neighbours. */
+export function outlineCanvas(canvas: HTMLCanvasElement, color: string = PALETTE.hull.ink): HTMLCanvasElement {
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !canvas.width || !canvas.height) return canvas;
+  const { width, height } = canvas;
+  const image = ctx.getImageData(0, 0, width, height);
+  const source = image.data;
+  const result = new Uint8ClampedArray(source);
+  const [r, g, b] = hexToRgb(color);
+  const alpha = (x: number, y: number) => (x < 0 || y < 0 || x >= width || y >= height ? 0 : source[(y * width + x) * 4 + 3]);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const index = (y * width + x) * 4;
+      if (source[index + 3] === 0 && (alpha(x - 1, y) || alpha(x + 1, y) || alpha(x, y - 1) || alpha(x, y + 1))) {
+        result[index] = r; result[index + 1] = g; result[index + 2] = b; result[index + 3] = 255;
+      }
+    }
+  }
+  ctx.putImageData(new ImageData(result, width, height), 0, 0);
+  return canvas;
+}
+
+export type Sprite = { canvas: HTMLCanvasElement; anchorX: number; anchorY: number };
+
+function seeded(a: number, b: number): number {
+  let h = (a * 374761393 + b * 668265263) | 0;
+  h = ((h ^ (h >> 13)) * 1274126177) | 0;
+  return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+}
+
+// --- Backdrop ---------------------------------------------------------------------------------
+
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const BACKDROP_MARGIN = 24;
+const backdropCache = new Map<string, HTMLCanvasElement>();
+let planetSprite: HTMLCanvasElement | null = null;
+let moonSprite: HTMLCanvasElement | null = null;
+
+function bakeBackdrop(width: number, height: number): HTMLCanvasElement {
+  const w = width + BACKDROP_MARGIN * 2;
+  const h = height + BACKDROP_MARGIN * 2;
+  const canvas = makeCanvas(w, h);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  const image = ctx.createImageData(w, h);
+  const data = image.data;
+  const tones = [PALETTE.space.void, PALETTE.space.deep, PALETTE.space.nebula, PALETTE.space.nebulaViolet].map(hexToRgb);
+  const violet: [number, number, number] = [38, 28, 92];
+  const teal: [number, number, number] = [16, 54, 96];
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      // Ordered dithering between ramp stops keeps the gradient pixel-art instead of smooth.
+      const threshold = BAYER[(y & 3) * 4 + (x & 3)] / 16;
+      const ramp = (y / h) * 1.6;
+      let color = tones[Math.min(3, Math.floor(ramp + threshold * 0.9))];
+      const cloudA = Math.max(0, 1 - Math.hypot((x - w * 0.78) / (w * 0.5), (y - h * 0.25) / (h * 0.55)));
+      const cloudB = Math.max(0, 1 - Math.hypot((x - w * 0.2) / (w * 0.45), (y - h * 0.8) / (h * 0.5)));
+      if (cloudA * 1.6 > threshold + 0.35) color = violet;
+      if (cloudB * 1.5 > threshold + 0.45) color = teal;
+      const index = (y * w + x) * 4;
+      data[index] = color[0]; data[index + 1] = color[1]; data[index + 2] = color[2]; data[index + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
+function bakePlanet(radius: number): HTMLCanvasElement {
+  const centre = Math.ceil(radius * 1.9);
+  const size = centre * 2 + 1;
+  const canvas = makeCanvas(size, size);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  const scales = [1.34, 1.6, 1.74];
+  const ring = (from: number, to: number) => scales.forEach((scale, band) => {
+    ctx.fillStyle = PALETTE.planetRing[band];
+    for (let angle = from; angle <= to; angle += 0.7 / (radius * scale)) {
+      const u = Math.cos(angle) * radius * scale;
+      const v = Math.sin(angle) * radius * scale * 0.3;
+      const tilt = -0.38;
+      ctx.fillRect(centre + Math.round(u * Math.cos(tilt) - v * Math.sin(tilt)), centre + Math.round(u * Math.sin(tilt) + v * Math.cos(tilt)), 1, 1);
+    }
+  });
+  ring(Math.PI, Math.PI * 2);
+  for (let y = -radius; y <= radius; y += 1) {
+    for (let x = -radius; x <= radius; x += 1) {
+      const d = (x * x + y * y) / (radius * radius);
+      if (d > 1) continue;
+      const depth = Math.sqrt(1 - d);
+      const light = Math.max(0, -0.44 * x / radius - 0.57 * y / radius + 0.66 * depth);
+      const bands = Math.sin(y * 0.7 / (radius / 30 + 0.5) + x * 0.2 + depth * 3);
+      ctx.fillStyle = PALETTE.planet[Math.min(5, Math.round(light * 4.8 + (bands > 0.55 ? 1 : 0)))];
+      ctx.fillRect(centre + x, centre + y, 1, 1);
+    }
+  }
+  ring(0, Math.PI);
+  return outlineCanvas(canvas);
+}
+
+function bakeMoon(radius: number): HTMLCanvasElement {
+  const size = radius * 2 + 3;
+  const canvas = makeCanvas(size, size);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  const tones = [PALETTE.space.moonDark, PALETTE.space.moonMid, PALETTE.space.moonLight, PALETTE.space.moonBright];
+  for (let y = -radius; y <= radius; y += 1) {
+    for (let x = -radius; x <= radius; x += 1) {
+      const d = x * x + y * y;
+      if (d > radius * radius) continue;
+      const light = Math.max(0, -0.5 * x / radius - 0.6 * y / radius + 0.5 * Math.sqrt(1 - d / (radius * radius)));
+      let tone = Math.min(3, Math.round(light * 3.6));
+      if (seeded(x + 99, y + 7) > 0.93 && tone > 0) tone -= 1;
+      ctx.fillStyle = tones[tone];
+      ctx.fillRect(x + radius + 1, y + radius + 1, 1, 1);
+    }
+  }
+  return outlineCanvas(canvas);
+}
+
 export function drawSpaceBackdrop(
   ctx: CanvasRenderingContext2D,
   camera: { x: number; y: number },
   view: { w: number; h: number },
   now: number,
 ): void {
-  pxRect(ctx, 0, 0, view.w, view.h, PALETTE.space.void);
-  // Soft deep-space horizon band
-  pxRect(ctx, 0, Math.round(view.h * 0.52), view.w, Math.round(view.h * 0.48), PALETTE.space.deep, 0.55);
-  pxRect(ctx, 0, Math.round(view.h * 0.76), view.w, Math.round(view.h * 0.24), PALETTE.space.nebula, 0.35);
-
-  // Subtle dithered transition seam
-  for (let x = 0; x < view.w; x += 2) {
-    pxRect(ctx, x, Math.round(view.h * 0.52), 1, 1, PALETTE.space.nebula, 0.45);
+  const key = `${view.w}x${view.h}`;
+  let backdrop = backdropCache.get(key);
+  if (!backdrop) {
+    if (backdropCache.size > 4) backdropCache.clear();
+    backdrop = bakeBackdrop(view.w, view.h);
+    backdropCache.set(key, backdrop);
   }
+  const clamp = (value: number) => Math.max(-BACKDROP_MARGIN, Math.min(BACKDROP_MARGIN, value));
+  ctx.drawImage(backdrop, -BACKDROP_MARGIN + Math.round(clamp(-camera.x * 0.3)), -BACKDROP_MARGIN + Math.round(clamp(-camera.y * 0.3)));
 
   // Parallax star layers
   drawStarfieldSlice(ctx, 0, 0, view.w, view.h, camera.x * 0.14, camera.y * 0.14, now, 0.34);
   drawStarfieldSlice(ctx, 0, 0, view.w, view.h, camera.x * 0.34, camera.y * 0.34, now + 900, 0.16);
 
-  // Distant cratered pixel moon (top-left parallax)
-  const moonX = Math.round(78 - camera.x * 0.12);
-  const moonY = Math.round(36 - camera.y * 0.1);
-  const moonR = 13;
-  if (moonX + moonR >= 0 && moonX - moonR <= view.w && moonY + moonR >= 0 && moonY - moonR <= view.h) {
-    for (let dy = -moonR; dy <= moonR; dy += 1) {
-      for (let dx = -moonR; dx <= moonR; dx += 1) {
-        const d2 = dx * dx + dy * dy;
-        if (d2 > moonR * moonR) continue;
-        let color: string = PALETTE.space.moonMid;
-        if (dx + dy < -5) color = PALETTE.space.moonBright;
-        else if (dx + dy < 2) color = PALETTE.space.moonLight;
-        else if (dx + dy > 8) color = PALETTE.space.moonDark;
-        if ((dx + 4) * (dx + 4) + (dy + 3) * (dy + 3) <= 6) color = PALETTE.space.moonDark;
-        if ((dx - 3) * (dx - 3) + (dy - 4) * (dy - 4) <= 4) color = PALETTE.space.moonDark;
-        pxRect(ctx, moonX + dx, moonY + dy, 1, 1, color);
-      }
-    }
-  }
-
-  // Distant ringed blue planet (top-right parallax)
-  const planetX = Math.round(view.w - 64 - camera.x * 0.08);
-  const planetY = Math.round(44 - camera.y * 0.08);
-  const planetR = 9;
-  if (planetX + 18 >= 0 && planetX - 18 <= view.w) {
-    for (let dy = -planetR; dy <= planetR; dy += 1) {
-      for (let dx = -planetR; dx <= planetR; dx += 1) {
-        if (dx * dx + dy * dy > planetR * planetR) continue;
-        const color =
-          dx + dy < -3
-            ? PALETTE.space.planetLight
-            : dx + dy > 4
-              ? PALETTE.space.planetDark
-              : PALETTE.space.planetMid;
-        pxRect(ctx, planetX + dx, planetY + dy, 1, 1, color);
-      }
-    }
-    // Tilted pixel ring
-    for (let rx = -15; rx <= 15; rx += 1) {
-      const ry = Math.round(rx * 0.25);
-      if (Math.abs(rx) > 6 || ry >= 0) {
-        pxRect(ctx, planetX + rx, planetY + ry, 1, 1, PALETTE.space.ring, 0.85);
-      }
-    }
-  }
+  planetSprite ??= bakePlanet(14);
+  moonSprite ??= bakeMoon(9);
+  ctx.drawImage(planetSprite, Math.round(view.w * 0.14 - planetSprite.width / 2 - camera.x * 0.08), Math.round(view.h * 0.66 - planetSprite.height / 2 - camera.y * 0.08));
+  ctx.drawImage(moonSprite, Math.round(view.w * 0.88 - camera.x * 0.12), Math.round(view.h * 0.2 - camera.y * 0.1));
 }
 
-type AstronautSprite = { x: number; y: number; facing: -1 | 1; grounded: boolean;
-  moving: boolean; jetpacking: boolean; animPhase: number; tint?: Partial<Record<keyof typeof PALETTE.suit, string>> };
+// --- Astronauts -------------------------------------------------------------------------------
 
-export function drawAstronaut(
-  ctx: CanvasRenderingContext2D,
-  player: AstronautSprite,
-  now: number,
-): void {
-  const px = Math.round(player.x);
-  const py = Math.round(player.y);
-  const f = player.facing;
-  const suit = { ...PALETTE.suit, ...player.tint };
+const FRONT = [
+  "   hhhhhh   ", "  hhhhhhhH  ", " hhvvvvvvhH ", " hhvVVvvvhH ", " hhvvvvvvhH ", "  hhvvvvhHH ", "   HhhhhHH  ",
+  "  bbbbbbbb  ", " pbbbeebbbp ", "gpbbbeebbbpg", "gBbbbbbbbbBg", " BBbbbbbbBB ", "  aaaaaaaa  ",
+];
+const BACK = [
+  "   hhhhhh   ", "  hhhhhhhH  ", " hhhhhhhhhH ", " hhhhhhhhhH ", " hhhhhhhhhH ", "  hhhhhhHH  ", "   HhhhhHH  ",
+  "  bbbbbbbb  ", " bppppppppb ", "gbppPPPPppbg", "gBppPaaPppBg", " BBppppppBB ", "  aaaaaaaa  ",
+];
+const LEGS = {
+  idle: ["  bbb  bbb  ", "  bbb  bbb  ", "  kkk  kkk  ", "  kkk  kkk  "],
+  a: ["  bbb  bbb  ", "  bbb  kkk  ", "  kkk  kkk  ", "  kkk       "],
+  b: ["  bbb  bbb  ", "  kkk  bbb  ", "  kkk  kkk  ", "       kkk  "],
+} as const;
+type LegFrame = keyof typeof LEGS;
 
-  // Ground shadow when on deck
-  if (player.grounded) {
-    pxRect(ctx, px - 5, py - 1, 10, 2, PALETTE.hull.ink, 0.45);
+const SPRITE_ANCHOR = { x: 7, y: 18 };
+const astronautCache = new Map<string, Sprite>();
+
+function astronautSprite(suit: SuitName, back: boolean, frame: LegFrame): Sprite {
+  const key = `${suit}:${back ? "b" : "f"}:${frame}`;
+  const cached = astronautCache.get(key);
+  if (cached) return cached;
+  const colors = SUITS[suit] as Record<string, string>;
+  const canvas = makeCanvas(14, 19);
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    (back ? BACK : FRONT).concat(LEGS[frame]).forEach((row, y) => {
+      for (let x = 0; x < 12; x += 1) {
+        const letter = row[x];
+        if (letter === " ") continue;
+        ctx.fillStyle = colors[letter];
+        ctx.fillRect(x + 1, y + 1, 1, 1);
+      }
+    });
+    outlineCanvas(canvas);
   }
+  const sprite = { canvas, anchorX: SPRITE_ANCHOR.x, anchorY: SPRITE_ANCHOR.y };
+  astronautCache.set(key, sprite);
+  return sprite;
+}
 
+type AstronautSprite = {
+  x: number; y: number; facing: -1 | 1; grounded: boolean; moving: boolean; jetpacking: boolean;
+  animPhase: number; suit?: SuitName; back?: boolean;
+};
+
+export function drawAstronaut(ctx: CanvasRenderingContext2D, player: AstronautSprite, now: number): void {
+  const x = Math.round(player.x);
+  const y = Math.round(player.y);
   const running = player.grounded && player.moving;
-  const frame = running ? Math.floor(player.animPhase) % 4 : 0;
-  const bob = running ? (frame % 2 === 1 ? -1 : 0) : Math.sin(now / 520) > 0.65 ? -1 : 0;
-  const y0 = py + bob;
+  const frame: LegFrame = running ? (Math.floor(player.animPhase / 2.5) % 2 ? "a" : "b") : "idle";
+  const bob = running ? (Math.floor(player.animPhase / 1.25) % 2 ? -1 : 0) : Math.sin(now / 520) > 0.65 ? -1 : 0;
+  const sprite = astronautSprite(player.suit ?? "pilot", !!player.back, frame);
 
-  // Jetpack flame when boosting in air
+  if (player.grounded) {
+    // Dithered, soft-edged ground shadow.
+    ctx.fillStyle = "rgba(5,8,26,.55)";
+    ctx.fillRect(x - 4, y - 2, 8, 2);
+    ctx.fillRect(x - 3, y - 3, 6, 1);
+    ctx.fillRect(x - 3, y, 6, 1);
+  }
   if (player.jetpacking) {
-    const flameH = 5 + (Math.floor(now / 55) % 4);
-    const fx = px - f * 5;
-    pxRect(ctx, fx - 1, y0 - 5, 3, flameH, suit.flameOuter);
-    pxRect(ctx, fx, y0 - 5, 2, Math.max(2, flameH - 2), suit.flameMid);
-    pxRect(ctx, fx, y0 - 5, 1, 2, suit.flameCore);
+    const flame = 3 + (Math.floor(now / 55) % 3);
+    ctx.fillStyle = PALETTE.accent.amber;
+    ctx.fillRect(x - 4, y, 3, flame);
+    ctx.fillRect(x + 1, y, 3, flame);
+    ctx.fillStyle = PALETTE.accent.amberBright;
+    ctx.fillRect(x - 3, y, 1, Math.max(1, flame - 2));
+    ctx.fillRect(x + 2, y, 1, Math.max(1, flame - 2));
   }
-
-  // Life-support backpack behind astronaut
-  const packX = f === 1 ? px - 7 : px + 3;
-  outlinedBox(ctx, packX, y0 - 13, 4, 9, suit.packMid, PALETTE.hull.glint, suit.packDark);
-  pxRect(ctx, packX + 1, y0 - 16, 1, 3, PALETTE.hull.glint);
-  pxRect(ctx, packX + 1, y0 - 11, 2, 2, Math.sin(now / 320) > 0 ? PALETTE.accent.lime : PALETTE.accent.emeraldDark);
-
-  // Legs & boots
-  if (!player.grounded) {
-    pxRect(ctx, px - 4, y0 - 6, 3, 5, suit.mid);
-    pxRect(ctx, px + 1, y0 - 7, 3, 5, suit.bright);
-    pxRect(ctx, px - 4, y0 - 2, 3, 2, suit.packDark);
-    pxRect(ctx, px + 1, y0 - 3, 3, 2, suit.packDark);
-  } else if (running) {
-    const stride = frame === 0 ? 1 : frame === 2 ? -1 : 0;
-    pxRect(ctx, px - 4 + stride, y0 - 5, 3, 5, suit.mid);
-    pxRect(ctx, px + 1 - stride, y0 - 5, 3, 5, suit.bright);
-    pxRect(ctx, px - 4 + stride, y0 - 2, 3, 2, suit.packDark);
-    pxRect(ctx, px + 1 - stride, y0 - 2, 3, 2, suit.packDark);
+  const left = x - sprite.anchorX;
+  const top = y - sprite.anchorY + bob;
+  if (player.facing === -1) {
+    ctx.save();
+    ctx.translate(x, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(sprite.canvas, -(sprite.canvas.width - sprite.anchorX), top);
+    ctx.restore();
   } else {
-    pxRect(ctx, px - 4, y0 - 5, 3, 5, suit.mid);
-    pxRect(ctx, px + 1, y0 - 5, 3, 5, suit.bright);
-    pxRect(ctx, px - 4, y0 - 2, 3, 2, suit.packDark);
-    pxRect(ctx, px + 1, y0 - 2, 3, 2, suit.packDark);
+    ctx.drawImage(sprite.canvas, left, top);
   }
-
-  // Torso suit, blue chest stripe, and articulated front arm
-  outlinedBox(ctx, px - 5, y0 - 13, 10, 9, suit.bright, suit.white, suit.shadow);
-  pxRect(ctx, px - 4, y0 - 10, 8, 2, suit.trim);
-  const armSwing = running ? (frame === 1 ? -1 : frame === 3 ? 1 : 0) : 0;
-  pxRect(ctx, f === 1 ? px + 2 : px - 5, y0 - 12 + armSwing, 3, 6, suit.white);
-
-  // Helmet + amber reflective visor
-  outlinedBox(ctx, px - 5, y0 - 21, 10, 9, suit.bright, suit.white, suit.mid);
-  const visorX = f === 1 ? px - 2 : px - 4;
-  pxRect(ctx, visorX, y0 - 19, 6, 5, suit.visorDark);
-  pxRect(ctx, visorX + (f === 1 ? 1 : 0), y0 - 18, 5, 4, suit.visorGold);
-  // Crisp white visor glare pixel
-  pxRect(ctx, visorX + (f === 1 ? 2 : 1), y0 - 18, 2, 1, suit.visorBright);
-
 }

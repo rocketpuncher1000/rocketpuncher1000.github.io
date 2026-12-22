@@ -1,11 +1,13 @@
-import { DECKS, EXHIBITS, HALLWAYS, ROOM_POSITIONS, ROOM_SIZE, TANK, pilotHeight, stationDetails, type Exhibit, type Fixture, type FlightDeck, type FlightDeckId, type Pilot, type Point } from "./flightDeck";
-import { crewTint, RELATION_COLORS, type Npc } from "./crew";
+import { DECKS, EXHIBITS, HALLWAYS, ROOM_POSITIONS, ROOM_SIZE, TANK, pilotHeight, type Exhibit, type Fixture, type FlightDeck, type FlightDeckId, type Pilot, type Point } from "./flightDeck";
+import { crewSuit, type Npc } from "./crew";
 import { PALETTE } from "./palette";
-import { drawAstronaut, drawPixelText, drawSpaceBackdrop, measurePixelText } from "./sprites";
+import { drawAstronaut, drawPixelText, drawSpaceBackdrop, measurePixelText, outlineCanvas } from "./sprites";
 
 export const ROOM_VIEW = { width: 384, height: 256 };
 type ViewSize = { width: number; height: number };
-const { accent, floor, hull, space, suit, ui } = PALETTE;
+const { accent, floor, hull, space, ui } = PALETTE;
+const INK = hull.ink;
+const WHITE = "#ffffff";
 const WINDOW = { x: 8.13, y: .5, width: 3.02, top: 42, bottom: 15 };
 
 export function project(x: number, y: number, height = 0): Point {
@@ -51,7 +53,7 @@ function polygon(ctx: CanvasRenderingContext2D, color: string, points: Point[]) 
 function box(
   ctx: CanvasRenderingContext2D, x: number, y: number,
   width: number, depth: number, base: number, height: number,
-  top: string, front: string, side: string,
+  top: string, front: string, side: string, ink = false,
 ) {
   const tip = base + height;
   const a = project(x, y, tip);
@@ -65,6 +67,23 @@ function box(
   polygon(ctx, front, [d, c, groundC, groundD]);
   polygon(ctx, side, [b, c, groundC, groundB]);
   polygon(ctx, top, [a, b, c, d]);
+  if (ink) {
+    // Selective ink outline: the silhouette plus the two visible edges, offset half a pixel so it stays crisp.
+    ctx.save();
+    ctx.translate(.5, .5);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y); ctx.lineTo(groundD.x, groundD.y); ctx.lineTo(groundC.x, groundC.y); ctx.lineTo(groundB.x, groundB.y);
+    ctx.lineTo(b.x, b.y); ctx.lineTo(a.x, a.y); ctx.lineTo(d.x, d.y); ctx.lineTo(c.x, c.y); ctx.lineTo(b.x, b.y);
+    ctx.moveTo(c.x, c.y); ctx.lineTo(groundC.x, groundC.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function ramp(deck: FlightDeck) {
+  return PALETTE.deckRamps[deck.id];
 }
 
 function panel(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, top: number, bottom: number, color: string) {
@@ -90,8 +109,10 @@ function shine(ctx: CanvasRenderingContext2D, point: Point, radius: number, colo
 }
 
 function drawFloor(ctx: CanvasRenderingContext2D, deck: FlightDeck) {
-  box(ctx, 0, 0, ROOM_SIZE.width, ROOM_SIZE.depth, -12, 12, floor.beam, hull.dark, hull.shadow);
-  box(ctx, 0, 0, ROOM_SIZE.width, ROOM_SIZE.depth, -7, 3, hull.panel, hull.bevel, hull.mid);
+  const [rimDark, rimBase, rimLight] = ramp(deck);
+  box(ctx, 0, 0, ROOM_SIZE.width, ROOM_SIZE.depth, -12, 12, floor.beam, hull.dark, hull.shadow, true);
+  // Deck-coloured rim light around the slab: the quickest way to tell which deck you are on.
+  box(ctx, 0, 0, ROOM_SIZE.width, ROOM_SIZE.depth, -7, 3, rimLight, rimBase, rimDark);
   box(ctx, .06, .06, ROOM_SIZE.width - .12, ROOM_SIZE.depth - .12, -2, 2, hull.dark, hull.glint, hull.panel);
 
   for (let y = 0; y < ROOM_SIZE.depth; y += 1) {
@@ -113,7 +134,7 @@ function drawFloor(ctx: CanvasRenderingContext2D, deck: FlightDeck) {
   }
 
   for (const y of [1.95, 2.28, 2.61]) {
-    box(ctx, 5.72, y, .19, .13, 1, 1, deck.accent, hull.dark, hull.shadow);
+    box(ctx, 5.72, y, .19, .13, 1, 1, rimLight, rimBase, hull.shadow);
   }
 }
 
@@ -129,15 +150,17 @@ function drawWall(ctx: CanvasRenderingContext2D, deck: FlightDeck, side: WallSid
 
   for (const [start, end] of ranges) {
     if (north) {
-      box(ctx, start, 0, end - start, .48, 0, 51, hull.panel, hull.dark, hull.shadow);
+      box(ctx, start, 0, end - start, .48, 0, 51, hull.panel, hull.dark, hull.shadow, true);
       box(ctx, start, .45, end - start, .12, 46, 4, hull.bevel, hull.mid, hull.dark);
     } else {
-      box(ctx, 0, start, .46, end - start, 0, 49, hull.panel, hull.dark, hull.mid);
+      box(ctx, 0, start, .46, end - start, 0, 49, hull.panel, hull.dark, hull.mid, true);
       box(ctx, .45, start, .12, end - start, 45, 4, hull.bevel, hull.mid, hull.dark);
     }
+    const [stripDark, stripBase, stripLight] = ramp(deck);
     for (const height of [8, 28]) {
-      if (north) box(ctx, start + .05, .56, end - start - .1, .07, height, 2, hull.panel, hull.mid, hull.shadow);
-      else box(ctx, .55, start + .05, .075, end - start - .1, height, 2, hull.panel, hull.mid, hull.shadow);
+      const glow = height === 8;
+      if (north) box(ctx, start + .05, .56, end - start - .1, .07, height, glow ? 3 : 2, glow ? stripLight : hull.panel, glow ? stripBase : hull.mid, glow ? stripDark : hull.shadow);
+      else box(ctx, .55, start + .05, .075, end - start - .1, height, glow ? 3 : 2, glow ? stripLight : hull.panel, glow ? stripBase : hull.mid, glow ? stripDark : hull.shadow);
     }
   }
 
@@ -157,10 +180,10 @@ function drawWall(ctx: CanvasRenderingContext2D, deck: FlightDeck, side: WallSid
   for (const along of north ? [1.05, 3.13, 7.65, 10.84] : [1.25, 2.6, 6.35, 8.12]) {
     if (north) {
       box(ctx, along, .55, .65, .29, 39, 4, hull.glint, hull.mid, hull.shadow);
-      box(ctx, along + .06, .83, .53, .09, 39, 1, suit.white, deck.accent, hull.dark);
+      box(ctx, along + .06, .83, .53, .09, 39, 1, WHITE, ramp(deck)[1], hull.dark);
     } else {
       box(ctx, .54, along, .27, .62, 37, 4, hull.glint, hull.mid, hull.shadow);
-      box(ctx, .81, along + .08, .05, .46, 37, 1, suit.white, deck.accent, hull.dark);
+      box(ctx, .81, along + .08, .05, .46, 37, 1, WHITE, ramp(deck)[1], hull.dark);
     }
   }
 }
@@ -196,12 +219,13 @@ function drawCrate(ctx: CanvasRenderingContext2D, crate: Fixture) {
   const { width, depth } = crate;
   const x = crate.x - width / 2;
   const y = crate.y - depth / 2;
-  box(ctx, x, y, width, depth, 0, 13, hull.bevel, hull.mid, hull.dark);
-  box(ctx, x + .08, y + .08, width - .16, depth - .16, 13, 1, hull.panel, hull.glint, hull.bevel);
+  box(ctx, x, y, width, depth, 0, 13, hull.bevel, hull.panel, hull.dark, true);
+  box(ctx, x + .08, y + .08, width - .16, depth - .16, 13, 1, hull.glint, hull.bevel, hull.panel);
   for (const strap of [x + .11, x + width - .2]) {
     box(ctx, strap, y, .095, depth, 0, 14.5, hull.glint, hull.panel, hull.shadow);
   }
   panel(ctx, x + .25, y + depth + .025, .21, 8.5, 5, accent.amber);
+  panel(ctx, x + .55, y + depth + .025, .21, 8.5, 5, hull.ink);
 }
 
 function drawGalleryFrames(ctx: CanvasRenderingContext2D) {
@@ -217,36 +241,77 @@ function drawGalleryFrames(ctx: CanvasRenderingContext2D) {
   });
 }
 
-function drawConsole(ctx: CanvasRenderingContext2D, station: FlightDeck["consoles"][number], elapsed: number, active: boolean, visited: boolean) {
+// Pixel beacons that float over every interactive exhibit: amber until read, emerald once recovered.
+const BEACON_ROWS = ["     a     ", "    aea    ", "   aeeea   ", "  aeeweea  ", " aeeewwwea ", "  aeeweea  ", "   aeeea   ", "    aea    ", "     a     "];
+const beacons = new Map<string, HTMLCanvasElement>();
+function beacon(state: "unread" | "read") {
+  const cached = beacons.get(state);
+  if (cached) return cached;
+  const edge = state === "read" ? "#047857" : "#b45309";
+  const body = state === "read" ? accent.emerald : accent.amber;
+  const canvas = document.createElement("canvas");
+  canvas.width = 11;
+  canvas.height = 13;
+  const context = canvas.getContext("2d");
+  if (context) {
+    BEACON_ROWS.forEach((row, y) => {
+      for (let x = 0; x < 11; x += 1) {
+        const letter = row[x];
+        if (letter === " ") continue;
+        context.fillStyle = letter === "a" ? edge : letter === "e" ? body : "#fffbea";
+        context.fillRect(x, y + 2, 1, 1);
+      }
+    });
+    outlineCanvas(canvas);
+  }
+  beacons.set(state, canvas);
+  return canvas;
+}
+
+function drawBeacon(ctx: CanvasRenderingContext2D, point: Point, elapsed: number, read: boolean, active: boolean) {
+  const bob = Math.round(Math.sin(elapsed / 330) * (active ? 3 : 2));
+  ctx.drawImage(beacon(read ? "read" : "unread"), point.x - 5, point.y - 15 + bob);
+}
+
+function drawConsole(ctx: CanvasRenderingContext2D, station: FlightDeck["consoles"][number], deck: FlightDeck, elapsed: number, active: boolean, visited: boolean) {
   const { x, y, width, depth } = station;
-  const color = active ? accent.amberBright : visited ? accent.lime : stationDetails[station.id].color;
-  box(ctx, x - width / 2, y - depth / 2, width, depth, 0, 18, hull.panel, hull.dark, hull.shadow);
-  box(ctx, x - width / 2, y - depth / 2, width, depth, 13, 3, hull.glint, hull.panel, hull.mid);
-  box(ctx, x - width * .42, y - depth * .45, width * .84, depth * .29, 18, 9, hull.bevel, hull.panel, hull.dark);
-  panel(ctx, x - width * .35, y - depth * .13, width * .7, 24.5, 18.5, space.void);
+  const [rampDark, rampBase] = ramp(deck);
+  // Unread terminals glow amber, recovered ones settle into their deck colour.
+  const color = active ? accent.amberBright : visited ? rampBase : accent.amber;
+  box(ctx, x - width / 2, y - depth / 2, width, depth, 0, 18, hull.bevel, hull.panel, hull.mid, true);
+  box(ctx, x - width / 2, y - depth / 2, width, depth, 13, 3, hull.glint, hull.bevel, hull.panel);
+  box(ctx, x - width * .42, y - depth * .45, width * .84, depth * .29, 18, 9, hull.glint, hull.panel, hull.dark, true);
+  panel(ctx, x - width * .35, y - depth * .13, width * .7, 24.5, 18.5, INK);
   panel(ctx, x - width * .24, y - depth * .12, width * .49, 22.7, 20.6, color);
+  // Header bar and text rows give the screen content instead of a flat colour fill.
+  panel(ctx, x - width * .24, y - depth * .12, width * .49, 22.7, 22, accent.amberBright);
+  panel(ctx, x - width * .2, y - depth * .12, width * .3, 20.6, 19.9, rampDark);
   panel(ctx, x - width * .29, y + depth * .51, width * .56, 10.5, 8.5, color);
-  box(ctx, x - .24, y + .11, .45, .11, 18.2, 1, hull.bright, hull.mid, hull.shadow);
+  box(ctx, x - .24, y + .11, .45, .11, 18.2, 1, hull.bright, hull.glint, hull.mid);
 
   for (let i = 0; i < 3; i += 1) {
     const lit = Math.floor(elapsed / 160) % 3 === i;
-    pixel(ctx, project(x - .26 + i * .2, y + .22, 19.5), 2, 1, lit ? color : hull.bevel);
+    pixel(ctx, project(x - .26 + i * .2, y + .22, 19.5), 2, 1, lit ? color : hull.mid);
   }
-  if (active) {
-    const marker = project(x, y, 41 + Math.sin(elapsed / 160) * 2.2);
-    pixel(ctx, { x: marker.x - 3, y: marker.y - 2 }, 7, 2, color);
-    pixel(ctx, { x: marker.x - 2, y: marker.y }, 5, 1, color);
-    pixel(ctx, { x: marker.x - 1, y: marker.y + 1 }, 3, 1, color);
+  drawBeacon(ctx, project(x, y, 22), elapsed, visited, active);
+}
+
+/** A dotted ring on the deck plating that pulses around unread terminals. */
+function drawFloorRing(ctx: CanvasRenderingContext2D, cx: number, cy: number, color: string) {
+  ctx.fillStyle = color;
+  for (let angle = 0; angle < Math.PI * 2; angle += .42) {
+    const point = project(cx + Math.cos(angle) * .85, cy + Math.sin(angle) * .85, 1);
+    ctx.fillRect(point.x, point.y, 2, 1);
   }
 }
 
-function drawAquarium(ctx: CanvasRenderingContext2D, elapsed: number, active: boolean) {
+function drawAquarium(ctx: CanvasRenderingContext2D, elapsed: number, active: boolean, visited: boolean) {
   const { x, y, width, depth } = TANK;
   const left = x - width / 2;
   const rear = y - depth / 2;
-  box(ctx, left, rear, width, depth, 0, 9, hull.panel, hull.mid, hull.dark);
-  box(ctx, left + .08, rear + .09, width - .16, depth - .18, 9, 18, "#399db0", "#15546e", "#0e394e");
-  box(ctx, left + .14, rear + .16, width - .28, depth - .32, 26, 1, "#236b85", accent.cyanDark, hull.panel);
+  box(ctx, left, rear, width, depth, 0, 9, hull.bevel, hull.panel, hull.mid, true);
+  box(ctx, left + .08, rear + .09, width - .16, depth - .18, 9, 18, "#3fb6c9", "#1b7390", "#134a66");
+  box(ctx, left + .14, rear + .16, width - .28, depth - .32, 26, 1, "#2a86a3", accent.cyanDark, hull.panel);
   for (let leaf = 0; leaf < 5; leaf += 1) {
     const sway = Math.sin(elapsed / 390 + leaf) * .09;
     box(ctx, left + .22 + leaf * .36, rear + depth - .31, .11 + sway, .14, 9, 4 + (leaf % 3) * 3, accent.emeraldBright, accent.emeraldDark, "#075947");
@@ -266,19 +331,31 @@ function drawAquarium(ctx: CanvasRenderingContext2D, elapsed: number, active: bo
   for (const post of [left + .03, left + width - .11]) {
     box(ctx, post, rear + depth - .07, .08, .06, 8, 19, hull.glint, hull.bevel, hull.shadow);
   }
+  drawBeacon(ctx, project(x, y, 26), elapsed, visited, active);
 }
 
 function drawPilot(ctx: CanvasRenderingContext2D, pilot: Pilot, elapsed: number, reduceMotion: boolean) {
   const ground = project(pilot.x, pilot.y);
   const lift = pilotHeight(pilot);
-  ctx.globalAlpha = .48 - lift / 80;
-  pixel(ctx, { x: ground.x - 6, y: ground.y - 1 }, 12, 3, hull.ink);
+  ctx.globalAlpha = Math.max(0, .5 - lift / 60);
+  pixel(ctx, { x: ground.x - 4, y: ground.y - 1 }, 8, 2, hull.ink);
   ctx.globalAlpha = 1;
 
   drawAstronaut(ctx, {
-    x: ground.x, y: ground.y - lift, facing: pilot.facing, moving: pilot.moving,
-    grounded: lift < 1, jetpacking: pilot.boost > 0 && !reduceMotion, animPhase: pilot.stride,
+    x: ground.x, y: ground.y - lift, facing: pilot.facing, moving: pilot.moving, back: pilot.direction.y < 0,
+    grounded: lift < 1, jetpacking: pilot.boost > 0 && !reduceMotion, animPhase: pilot.stride, suit: "pilot",
   }, elapsed);
+
+  // Amber marker over the pilot so the player is found in one glance.
+  const bobY = Math.round(Math.sin(elapsed / 190));
+  const top = ground.y - lift - 25 + bobY;
+  pixel(ctx, { x: ground.x - 3, y: top - 1 }, 7, 1, INK);
+  pixel(ctx, { x: ground.x - 2, y: top }, 5, 1, INK);
+  pixel(ctx, { x: ground.x - 1, y: top + 1 }, 3, 1, INK);
+  pixel(ctx, { x: ground.x, y: top + 2 }, 1, 1, INK);
+  pixel(ctx, { x: ground.x - 2, y: top - 1 }, 5, 1, accent.amber);
+  pixel(ctx, { x: ground.x - 1, y: top }, 3, 1, accent.amber);
+  pixel(ctx, { x: ground.x, y: top + 1 }, 1, 1, accent.amberBright);
 }
 
 function drawBanner(ctx: CanvasRenderingContext2D, deck: FlightDeck, point: Point) {
@@ -287,10 +364,10 @@ function drawBanner(ctx: CanvasRenderingContext2D, deck: FlightDeck, point: Poin
   const x = Math.round(point.x - w / 2);
   const y = Math.max(2, Math.round(point.y));
   pixel(ctx, { x, y }, w, 13, hull.ink);
-  pixel(ctx, { x: x + 1, y: y + 1 }, w - 2, 11, hull.panel);
+  pixel(ctx, { x: x + 1, y: y + 1 }, w - 2, 11, deck.accent);
   pixel(ctx, { x: x + 2, y: y + 2 }, w - 4, 9, ui.pillBg);
   pixel(ctx, { x: x + 5, y: y + 5 }, 4, 3, deck.accent);
-  drawPixelText(ctx, label, x + 12, y + 4, suit.white);
+  drawPixelText(ctx, label, x + 12, y + 4, WHITE);
 }
 
 function drawCrewMember(ctx: CanvasRenderingContext2D, npc: Npc, position: Point, elapsed: number) {
@@ -298,23 +375,16 @@ function drawCrewMember(ctx: CanvasRenderingContext2D, npc: Npc, position: Point
   const foot = project(npc.x - position.x, npc.y - position.y);
   drawAstronaut(ctx, {
     x: foot.x, y: foot.y, facing: npc.facing, moving: npc.moving && elapsed > 0,
-    grounded: true, jetpacking: false, animPhase: npc.stride, tint: crewTint(npc),
+    grounded: true, jetpacking: false, animPhase: npc.stride, suit: crewSuit(npc), back: npc.back,
   }, elapsed && elapsed + npc.seed % 3000);
 }
 
-// Tags sit above the head and grow with the camera, so zooming in makes them easier to read.
-function drawNameTag(ctx: CanvasRenderingContext2D, name: string, head: Point, size: number, color: string) {
-  const width = measurePixelText(name) + 6;
-  const x = -Math.round(width / 2);
-  ctx.save();
-  ctx.translate(Math.round(head.x), Math.round(head.y));
-  ctx.scale(size, size);
-  ctx.globalAlpha = .85;
-  pixel(ctx, { x, y: -9 }, width, 9, ui.pillBg);
-  ctx.globalAlpha = 1;
-  pixel(ctx, { x, y: 0 }, width, 1, color);
-  drawPixelText(ctx, name, x + 3, -7, suit.white);
-  ctx.restore();
+/** Logical canvas position of a point that sits `lift` pixels above the floor, for DOM overlays such as name pills. */
+export function screenPoint(foot: Point, lift: number, camera: Camera, view: ViewSize): Point {
+  return {
+    x: view.width / 2 + (foot.x - camera.x) * camera.zoom,
+    y: view.height / 2 + (foot.y - lift - camera.y) * camera.zoom,
+  };
 }
 
 function drawHallwayRail(ctx: CanvasRenderingContext2D, hall: Fixture, farEdge: boolean) {
@@ -377,7 +447,6 @@ type RoomFrame = {
   target: Point | null;
   reduceMotion: boolean;
   crew: Npc[];
-  captain: string;
 };
 
 export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
@@ -393,7 +462,7 @@ export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
     canvas.height = ROOM_VIEW.height;
     const context = canvas.getContext("2d");
     if (context) draw(context);
-    return canvas;
+    return outlineCanvas(canvas);
   }
 
   function backdrop(deck: FlightDeck) {
@@ -411,7 +480,7 @@ export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
     return layers;
   }
 
-  return ({ pilot, camera, near, visited, elapsed, target, reduceMotion, crew, captain }: RoomFrame) => {
+  return ({ pilot, camera, near, visited, elapsed, target, reduceMotion, crew }: RoomFrame) => {
     const view = { w: ctx.canvas.width, h: ctx.canvas.height };
     const time = reduceMotion ? 0 : elapsed;
     const parallax = reduceMotion ? { x: 0, y: 0 } : { x: (camera.x - 170) * .14, y: (camera.y - 125) * .12 };
@@ -451,20 +520,26 @@ export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
       }
       drawWindow(ctx, time, deck);
       const lit = .14 + Math.sin(time / 620) * .025;
+      const [, rampBase] = ramp(deck);
       for (const station of deck.consoles) {
-        shine(ctx, project(station.x, station.y), 30, stationDetails[station.id].color, near === station.id ? .31 : lit, .47);
+        const unread = !visited.has(station.id);
+        shine(ctx, project(station.x, station.y), 30, unread ? accent.amber : rampBase, near === station.id ? .34 : lit + (unread ? .05 : 0), .47);
+        if (unread && !reduceMotion && Math.floor(time / 330) % 2 === 0) drawFloorRing(ctx, station.x, station.y + station.depth / 2 + .4, accent.amber);
       }
-      if (id === "bio") shine(ctx, project(TANK.x, TANK.y), 36, accent.cyan, .24, .48);
+      if (id === "bio") {
+        shine(ctx, project(TANK.x, TANK.y), 36, accent.cyan, .24, .48);
+        if (!visited.has("aquarium") && !reduceMotion && Math.floor(time / 330) % 2 === 0) drawFloorRing(ctx, TANK.x, TANK.y + TANK.depth / 2 + .5, accent.amber);
+      }
 
       const actors = [
         ...deck.crates.map((crate) => ({ point: crate, depth: crate.x + crate.y + crate.depth / 2, draw: (context: CanvasRenderingContext2D) => drawCrate(context, crate) })),
         ...deck.consoles.map((station) => ({
           point: station,
           depth: station.x + station.y + .34,
-          draw: (context: CanvasRenderingContext2D) => drawConsole(context, station, time, near === station.id, visited.has(station.id)),
+          draw: (context: CanvasRenderingContext2D) => drawConsole(context, station, deck, time, near === station.id, visited.has(station.id)),
         })),
       ];
-      if (id === "bio") actors.push({ point: TANK, depth: TANK.x + TANK.y + .76, draw: (context) => drawAquarium(context, time, near === "aquarium") });
+      if (id === "bio") actors.push({ point: TANK, depth: TANK.x + TANK.y + .76, draw: (context) => drawAquarium(context, time, near === "aquarium", visited.has("aquarium")) });
       for (const npc of crew) {
         if (npc.room !== id) continue;
         const point = { x: npc.x - position.x, y: npc.y - position.y, width: 0, depth: 0 };
@@ -495,26 +570,10 @@ export function createRoomRenderer(ctx: CanvasRenderingContext2D) {
       ctx.drawImage(playerLayer, spriteLeft, spriteTop);
     }
     ctx.restore();
-    const onScreen = (foot: Point, lift: number) => ({
-      x: view.w / 2 + (foot.x - camera.x) * camera.zoom,
-      y: view.h / 2 + (foot.y - lift - camera.y) * camera.zoom,
-    });
-    if (camera.zoom >= .64) {
-      const size = Math.max(1, camera.zoom);
-      for (const npc of [...crew].sort((a, b) => a.x + a.y - b.x - b.y)) {
-        const tag = onScreen(project(npc.x, npc.y), 23);
-        if (tag.x > -60 && tag.x < view.w + 60 && tag.y > -12 && tag.y < view.h) drawNameTag(ctx, npc.login, tag, size, RELATION_COLORS[npc.relation]);
-      }
-      drawNameTag(ctx, captain, onScreen(ground, 23 + pilotHeight(pilot)), size, accent.cyanBright);
-    }
     if (camera.zoom < .64) {
       for (const id of roomOrder) {
         const origin = ROOM_POSITIONS[id];
-        const anchor = project(origin.x, origin.y, 63);
-        drawBanner(ctx, DECKS[id], {
-          x: view.w / 2 + (anchor.x - camera.x) * camera.zoom,
-          y: view.h / 2 + (anchor.y - camera.y) * camera.zoom,
-        });
+        drawBanner(ctx, DECKS[id], screenPoint(project(origin.x, origin.y), 63, camera, { width: view.w, height: view.h }));
       }
     }
   };

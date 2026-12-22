@@ -1,12 +1,14 @@
 import type { CrewMember, Relation } from "../lib/githubCrew";
 import { findRoute, ROOM_POSITIONS, ROOM_SIZE, walkable, type FlightDeckId, type Point } from "./flightDeck";
-import { PALETTE } from "./palette";
+import { CREW_SUITS, PALETTE, type SuitName } from "./palette";
 
 export type Npc = CrewMember & Point & {
   room: FlightDeckId;
   route: Point[];
   wait: number;
   facing: -1 | 1;
+  /** Walking away from the camera, so the sprite shows its back. */
+  back: boolean;
   moving: boolean;
   stride: number;
   seed: number;
@@ -18,15 +20,14 @@ export const RELATION_COLORS: Record<Relation, string> = {
   following: PALETTE.accent.indigo,
 };
 
-const PACK_COLORS = ["#475d82", "#7c4d79", "#2f7d6d", "#9a5b3c", "#5b5fa8", "#8a3f4f"];
 const ROOMS: FlightDeckId[] = ["central", "bio", "research", "gallery"];
 const MAX_CREW = 40;
 const WALK_SPEED = 1.3;
 const GREET_DISTANCE = 1.3;
 
-export function crewTint({ relation, seed }: Pick<Npc, "relation" | "seed">) {
-  const color = RELATION_COLORS[relation];
-  return { trim: color, visorGold: color, packMid: PACK_COLORS[seed % PACK_COLORS.length] };
+/** Crew are quiet palette swaps. Relation shows on the name pill, never on the suit. */
+export function crewSuit({ seed }: Pick<Npc, "seed">): SuitName {
+  return CREW_SUITS[seed % CREW_SUITS.length];
 }
 
 export function crewSeed(login: string) {
@@ -48,7 +49,7 @@ export function createCrew(members: CrewMember[]): Npc[] {
   return members.slice(0, MAX_CREW).map((member, index) => {
     const room = ROOMS[index % ROOMS.length];
     const seed = crewSeed(member.login);
-    return { ...member, ...randomSpot(room), room, route: [], wait: Math.random() * 3, facing: seed % 2 ? 1 : -1, moving: false, stride: 0, seed };
+    return { ...member, ...randomSpot(room), room, route: [], wait: Math.random() * 3, facing: seed % 2 ? 1 : -1, back: false, moving: false, stride: 0, seed };
   });
 }
 
@@ -63,6 +64,7 @@ export function stepCrew(crew: Npc[], pilot: Point, dt: number) {
     // Stop and turn toward a visiting pilot, which also makes them easier to click.
     if (Math.hypot(npc.x - pilot.x, npc.y - pilot.y) < GREET_DISTANCE) {
       npc.facing = pilot.x - pilot.y < npc.x - npc.y ? -1 : 1;
+      npc.back = pilot.x + pilot.y < npc.x + npc.y;
       continue;
     }
     if (npc.wait > 0) {
@@ -83,6 +85,7 @@ export function stepCrew(crew: Npc[], pilot: Point, dt: number) {
       npc.x += dx / distance * step;
       npc.y += dy / distance * step;
       if (dx !== dy) npc.facing = dx < dy ? -1 : 1;
+      if (dx !== -dy) npc.back = dx + dy < 0;
     }
     npc.moving = true;
     npc.stride += step * 10;

@@ -1,16 +1,13 @@
 import { useEffect, useLayoutEffect } from "react";
-import { Link, useLocation, useNavigationType } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { useLocation, useNavigationType } from "react-router-dom";
 import ProjectsSection from "../components/ProjectsSection";
 import ToolsSection from "../components/ToolsSection";
 import BlogSection from "../components/BlogSection";
 import ExperienceSection from "../components/ExperienceSection";
 import ArtGallerySection from "../components/ArtGallerySection";
 import ContactSection from "../components/ContactSection";
-import PixelSpace from "../components/PixelSpace";
-import StatusBadge from "../components/StatusBadge";
+import HeroBanner from "../components/HeroBanner";
 import PortfolioNavigation from "../components/PortfolioNavigation";
-import { personas } from "../data/identity";
 import { setPageSeo } from "../lib/seo";
 
 export default function Home() {
@@ -93,20 +90,7 @@ export default function Home() {
 
       <div className="portfolio-content">
         <main>
-          <section className="editorial-intro" id="profile" tabIndex={-1}>
-            <div className="editorial-intro-space"><PixelSpace scene="intro" /></div>
-            <div className="editorial-container">
-              <StatusBadge />
-              <h1>Christine Mosqueda</h1>
-              <p className="editorial-role">System Analyst</p>
-              <p className="editorial-intro-copy">I map how people actually work, turn what I learn into product requirements, and test what gets built.</p>
-              <Link to="/rocket-puncher" className="portfolio-rocket-link">
-                <img src={personas.rocket.avatar} alt="" width={28} height={28} />
-                <span>Play Rocket Puncher</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-          </section>
+          <HeroBanner />
           <div className="editorial-container">
             <ProjectsSection />
             <ToolsSection />

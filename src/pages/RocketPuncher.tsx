@@ -1,11 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Map as MapIcon, Maximize, Minimize, Users, X, Zap } from "lucide-react";
+import { ArrowLeft, FileText, Map as MapIcon, Maximize, Minimize, Users, X, Zap } from "lucide-react";
 import CrewDialog, { type CrewView } from "../components/CrewDialog";
 import { RocketStationContent } from "../components/RocketInfoPanel";
-import { createPilot, DECKS, exhibitName, exhibitNear, findRoute, jumpPilot, MISSION_COUNT, reaches, roomAt, stepPilot, stopPilot, type Exhibit, type FlightDeckId, type Point } from "../game/flightDeck";
-import { createCrew, crewNear, stepCrew, type Npc } from "../game/crew";
-import { characterAt, createRoomRenderer, exhibitAt, project, ROOM_VIEW, worldFromScreen, type Camera } from "../game/room";
+import { createPilot, DECKS, EXHIBITS, exhibitName, exhibitNear, findRoute, jumpPilot, MISSION_COUNT, pilotHeight, reaches, roomAt, stepPilot, stopPilot, type Exhibit, type FlightDeckId, type Point } from "../game/flightDeck";
+import { createCrew, crewNear, RELATION_COLORS, stepCrew, type Npc } from "../game/crew";
+import { PALETTE } from "../game/palette";
+import { characterAt, createRoomRenderer, exhibitAt, project, ROOM_VIEW, screenPoint, worldFromScreen, type Camera } from "../game/room";
 import { setPageSeo } from "../lib/seo";
 import { GITHUB_LOGIN, loadCrew, type Crew } from "../lib/githubCrew";
 import { useMediaQuery } from "../lib/useMediaQuery";
@@ -28,6 +29,9 @@ const OVERVIEW_ZOOM = .51;
 const MIN_ZOOM = .42;
 const MAX_ZOOM = 2.1;
 const PILOT_CAMERA_HEIGHT = 13;
+const NEAR_PILL_DISTANCE = 1.7;
+const LOG_ORDER = EXHIBITS.map((exhibit) => exhibit.id);
+const LOG_DECK = Object.fromEntries(LOG_ORDER.map((id) => [id, (Object.keys(DECKS) as FlightDeckId[]).find((deckId) => id === "aquarium" ? deckId === "bio" : DECKS[deckId].consoles.some((station) => station.id === id))!])) as Record<Exhibit, FlightDeckId>;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -52,6 +56,8 @@ export default function RocketPuncher() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const activePanel = useRef<Exhibit | "crew" | null>(null);
   const npcs = useRef<Npc[]>([]);
+  const pillLayer = useRef<HTMLDivElement>(null);
+  const hoverLogin = useRef<string | null>(null);
   const [crew, setCrew] = useState<Crew | null>(null);
   const [crewFailed, setCrewFailed] = useState(false);
   const [crewView, setCrewView] = useState<CrewView | null>(null);
@@ -61,11 +67,19 @@ export default function RocketPuncher() {
   const [near, setNear] = useState<Exhibit | null>(null);
   const [panel, setPanel] = useState<Exhibit | null>(null);
   const [logs, setLogs] = useState(0);
+  const [logsOpen, setLogsOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   useLayoutEffect(() => {
     if (panel && !dialog.current?.open) dialog.current?.showModal();
   }, [panel]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     setPageSeo({
@@ -110,7 +124,10 @@ export default function RocketPuncher() {
   }, []);
 
   const openCrew = useCallback((view: CrewView) => {
-    if (pause("crew")) setCrewView(view);
+    if (pause("crew")) {
+      setLogsOpen(false);
+      setCrewView(view);
+    }
   }, [pause]);
 
   const openPanel = useCallback((id: Exhibit) => {
@@ -118,7 +135,9 @@ export default function RocketPuncher() {
     if (!visited.current.has(id)) {
       visited.current.add(id);
       setLogs(visited.current.size);
+      setToast(`Log ${visited.current.size} of ${MISSION_COUNT} recorded`);
     }
+    setLogsOpen(false);
     setPanel(id);
   }, [pause]);
 
@@ -165,6 +184,42 @@ export default function RocketPuncher() {
       if (scene.width !== nextWidth) scene.width = nextWidth;
       if (scene.height !== nextHeight) scene.height = nextHeight;
       schedule();
+    }
+
+    const pills = new Map<string, HTMLElement>();
+    function pill(key: string, text: string, color: string, you = false) {
+      let element = pills.get(key);
+      if (!element) {
+        element = document.createElement("div");
+        element.className = you ? "flight-deck-pill flight-deck-pill-you" : "flight-deck-pill";
+        const dot = document.createElement("i");
+        dot.style.background = color;
+        element.append(dot, text);
+        pillLayer.current?.appendChild(element);
+        pills.set(key, element);
+      }
+      return element;
+    }
+
+    // Name pills are DOM, not canvas: crisp text at any zoom, and only crew near the pilot or under the cursor show one.
+    function placePills(player: Point) {
+      if (!scene || !pillLayer.current) return;
+      const scale = scene.clientWidth / scene.width;
+      const view = { width: scene.width, height: scene.height };
+      const place = (element: HTMLElement, foot: Point, lift: number) => {
+        const spot = screenPoint(foot, lift, camera.current, view);
+        element.style.transform = `translate3d(${Math.round(spot.x * scale)}px, ${Math.round(spot.y * scale)}px, 0) translate(-50%, -100%)`;
+      };
+      const readable = camera.current.zoom >= .64;
+      const you = pill("you", GITHUB_LOGIN, PALETTE.accent.amber, true);
+      you.classList.toggle("on", readable);
+      if (readable) place(you, project(player.x, player.y), 24 + pilotHeight(pilot.current));
+      for (const npc of npcs.current) {
+        const on = readable && (hoverLogin.current === npc.login || Math.hypot(npc.x - player.x, npc.y - player.y) < NEAR_PILL_DISTANCE);
+        const element = pill(npc.login, npc.login, RELATION_COLORS[npc.relation]);
+        element.classList.toggle("on", on);
+        if (on) place(element, project(npc.x, npc.y), 23);
+      }
     }
 
     function tick(now: number) {
@@ -223,7 +278,8 @@ export default function RocketPuncher() {
       camera.current.y += (aim.y - camera.current.y) * blend;
       camera.current.zoom += (view.zoom - camera.current.zoom) * blend;
       const destination = route.current?.points.at(-1) ?? null;
-      render({ pilot: player, camera: camera.current, near: next, visited: visited.current, elapsed, target: destination, reduceMotion: reducedMotion, crew: npcs.current, captain: GITHUB_LOGIN });
+      render({ pilot: player, camera: camera.current, near: next, visited: visited.current, elapsed, target: destination, reduceMotion: reducedMotion, crew: npcs.current });
+      placePills(player);
 
       if (!reducedMotion || held.current.size || player.moving || (!activePanel.current && player.cooldown > 0) || route.current) schedule();
       else previous = null;
@@ -291,6 +347,7 @@ export default function RocketPuncher() {
       scene.removeEventListener("wheel", onWheel);
       if (frame !== null) cancelAnimationFrame(frame);
       wake.current = () => {};
+      pills.forEach((element) => element.remove());
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", pauseMovement);
@@ -335,6 +392,22 @@ export default function RocketPuncher() {
     };
   }
 
+  // Walks the pilot to a log from the Logs list; the dialog opens on arrival.
+  function goToLog(id: Exhibit) {
+    const exhibit = EXHIBITS.find((item) => item.id === id);
+    if (!exhibit) return;
+    setLogsOpen(false);
+    if (reaches(pilot.current, exhibit)) {
+      openPanel(id);
+      return;
+    }
+    const points = findRoute(pilot.current, exhibit, exhibit);
+    held.current.clear();
+    stopPilot(pilot.current);
+    route.current = points.length ? { points, exhibit, idle: 0 } : null;
+    wake.current();
+  }
+
   function loginAt(scene: HTMLCanvasElement, point: Point) {
     const characters = [{ ...pilot.current, login: GITHUB_LOGIN }, ...npcs.current];
     return characterAt(characters, point, camera.current, scene)?.login;
@@ -366,26 +439,39 @@ export default function RocketPuncher() {
     : logs === MISSION_COUNT ? "All mission logs recovered."
     : "Follow the hallways to discover the ship’s rooms and terminals.";
 
+  const ramp = deck ? PALETTE.deckRamps[deck] : PALETTE.deckRamps.central;
+  const deckStyle = { "--deck-dark": ramp[0], "--deck": ramp[1], "--deck-light": ramp[2] } as CSSProperties;
+  const unread = (id: Exhibit) => !visited.current.has(id);
+  const promptLabel = near ? `${visited.current.has(near) ? "Read again" : "Read log"} · ${exhibitName(near)}` : "";
+
   return (
-    <main className="flight-deck" ref={stage}>
+    <main className="flight-deck" ref={stage} style={deckStyle}>
       <header className="flight-deck-top">
         <Link to="/"><ArrowLeft size={16} aria-hidden="true" /> Back to portfolio</Link>
-        <h1>Rocket Puncher</h1>
+        <h1><i aria-hidden="true" />Rocket Puncher</h1>
       </header>
       <div className="flight-deck-main">
         <div className="flight-deck-frame">
           <div className="flight-deck-hud">
-            <div>
-              <strong>{deck ? DECKS[deck].name : "Connecting corridor"}</strong>
-              <p className="flight-deck-objective" role="status">{objective}</p>
+            <div className="flight-deck-id">
+              <span className="flight-deck-num" aria-hidden="true">{deck ? DECKS[deck].number : "--"}</span>
+              <div>
+                <strong>{deck ? DECKS[deck].name : "Connecting corridor"}</strong>
+                <p className="flight-deck-objective" role="status">{objective}</p>
+              </div>
             </div>
             <div className="flight-deck-hud-actions">
-              <span className="flight-deck-logs">Logs {logs}/{MISSION_COUNT}</span>
+              <button type="button" className="flight-deck-button" aria-expanded={logsOpen} aria-controls="flight-deck-logs" onClick={(event) => {
+                if (event.detail) event.currentTarget.blur();
+                setLogsOpen((open) => !open);
+              }}>
+                <FileText size={16} aria-hidden="true" /> <span className="flight-deck-label">Logs</span> <b>{logs}/{MISSION_COUNT}</b>
+              </button>
               <button type="button" className="flight-deck-button" onClick={(event) => {
                 if (event.detail) event.currentTarget.blur();
                 openCrew("roster");
               }}>
-                <Users size={16} aria-hidden="true" /> Crew{crew && ` ${crew.members.length}`}
+                <Users size={16} aria-hidden="true" /> <span className="flight-deck-label">Crew</span>{crew && <b>{crew.members.length}</b>}
               </button>
               <button type="button" className="flight-deck-button" aria-pressed={mapOpen} onClick={(event) => {
                 overview.current = !overview.current;
@@ -394,7 +480,7 @@ export default function RocketPuncher() {
                 if (event.detail) event.currentTarget.blur();
                 wake.current();
               }}>
-                <MapIcon size={17} aria-hidden="true" /> {mapOpen ? "Follow pilot" : "Ship map"}
+                <MapIcon size={17} aria-hidden="true" /> <span className="flight-deck-label">{mapOpen ? "Follow pilot" : "Ship map"}</span>
               </button>
               {document.fullscreenEnabled && (
                 <button type="button" className="flight-deck-button" aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} onClick={(event) => {
@@ -415,12 +501,26 @@ export default function RocketPuncher() {
             height={ROOM_VIEW.height}
             aria-label="Interactive spacecraft map"
             aria-describedby="flight-deck-controls"
-            onPointerDown={startTouch}
+            onPointerDown={(event) => {
+              setLogsOpen(false);
+              startTouch(event);
+            }}
             onPointerMove={(event) => {
               moveTouch(event);
               if (event.pointerType === "mouse") {
                 const scene = event.currentTarget;
-                scene.style.cursor = loginAt(scene, scenePoint(scene, event.clientX, event.clientY)) ? "pointer" : "";
+                const login = loginAt(scene, scenePoint(scene, event.clientX, event.clientY));
+                scene.style.cursor = login ? "pointer" : "";
+                if ((login ?? null) !== hoverLogin.current) {
+                  hoverLogin.current = login ?? null;
+                  wake.current();
+                }
+              }
+            }}
+            onPointerLeave={() => {
+              if (hoverLogin.current) {
+                hoverLogin.current = null;
+                wake.current();
               }
             }}
             onPointerUp={endTouch}
@@ -432,7 +532,35 @@ export default function RocketPuncher() {
           >
             Your browser needs Canvas to play. <Link to="/#projects">Browse selected work.</Link>
           </canvas>
+          <div className="flight-deck-pills" ref={pillLayer} aria-hidden="true" />
           <div className="flight-deck-crt" aria-hidden="true" />
+          {logsOpen && (
+            <div className="flight-deck-logs" id="flight-deck-logs" role="group" aria-label="Mission logs" onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                setLogsOpen(false);
+              }
+            }}>
+              <h2>Mission logs</h2>
+              <ul>
+                {LOG_ORDER.map((id) => (
+                  <li key={id}>
+                    <button type="button" onClick={() => goToLog(id)}>
+                      <i style={{ background: PALETTE.deckRamps[LOG_DECK[id]][1] }} aria-hidden="true" />
+                      {exhibitName(id)}
+                      <small className={unread(id) ? undefined : "flight-deck-read"}>{unread(id) ? `Deck ${DECKS[LOG_DECK[id]].number}` : "Read"}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {near && !panel && !crewView && (
+            <button type="button" className="flight-deck-prompt" onClick={() => openPanel(near)}>
+              <kbd aria-hidden="true">E</kbd>{promptLabel}
+            </button>
+          )}
+          <p className="flight-deck-toast" role="status">{toast}</p>
           <div className="flight-deck-touch-actions">
             <button type="button" className="flight-deck-button" onClick={(event) => {
               if (event.detail) event.currentTarget.blur();
