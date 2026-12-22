@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, FileText, Map as MapIcon, Maximize, Minimize, Users, X, Zap } from "lucide-react";
+import { ArrowLeft, FileText, Map as MapIcon, Maximize, Minimize, Tag, Users, X, Zap } from "lucide-react";
 import CrewDialog, { type CrewView } from "../components/CrewDialog";
 import { RocketStationContent } from "../components/RocketInfoPanel";
 import { createPilot, DECKS, EXHIBITS, exhibitName, exhibitNear, findRoute, jumpPilot, MISSION_COUNT, pilotHeight, reaches, roomAt, stepPilot, stopPilot, type Exhibit, type FlightDeckId, type Point } from "../game/flightDeck";
@@ -58,6 +58,7 @@ export default function RocketPuncher() {
   const npcs = useRef<Npc[]>([]);
   const pillLayer = useRef<HTMLDivElement>(null);
   const hoverLogin = useRef<string | null>(null);
+  const showNames = useRef(true);
   const [crew, setCrew] = useState<Crew | null>(null);
   const [crewFailed, setCrewFailed] = useState(false);
   const [crewView, setCrewView] = useState<CrewView | null>(null);
@@ -68,6 +69,7 @@ export default function RocketPuncher() {
   const [panel, setPanel] = useState<Exhibit | null>(null);
   const [logs, setLogs] = useState(0);
   const [logsOpen, setLogsOpen] = useState(false);
+  const [names, setNames] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
@@ -210,12 +212,14 @@ export default function RocketPuncher() {
         const spot = screenPoint(foot, lift, camera.current, view);
         element.style.transform = `translate3d(${Math.round(spot.x * scale)}px, ${Math.round(spot.y * scale)}px, 0) translate(-50%, -100%)`;
       };
-      const readable = camera.current.zoom >= .64;
+      // With Names on, every crew member is labelled at any zoom; with it off only nearby or hovered crew are.
+      const everyone = showNames.current;
+      const readable = everyone || camera.current.zoom >= .64;
       const you = pill("you", GITHUB_LOGIN, PALETTE.accent.amber, true);
       you.classList.toggle("on", readable);
       if (readable) place(you, project(player.x, player.y), 24 + pilotHeight(pilot.current));
       for (const npc of npcs.current) {
-        const on = readable && (hoverLogin.current === npc.login || Math.hypot(npc.x - player.x, npc.y - player.y) < NEAR_PILL_DISTANCE);
+        const on = readable && (everyone || hoverLogin.current === npc.login || Math.hypot(npc.x - player.x, npc.y - player.y) < NEAR_PILL_DISTANCE);
         const element = pill(npc.login, npc.login, RELATION_COLORS[npc.relation]);
         element.classList.toggle("on", on);
         if (on) place(element, project(npc.x, npc.y), 23);
@@ -472,6 +476,14 @@ export default function RocketPuncher() {
                 openCrew("roster");
               }}>
                 <Users size={16} aria-hidden="true" /> <span className="flight-deck-label">Crew</span>{crew && <b>{crew.members.length}</b>}
+              </button>
+              <button type="button" className="flight-deck-button" aria-pressed={names} onClick={(event) => {
+                showNames.current = !showNames.current;
+                setNames(showNames.current);
+                if (event.detail) event.currentTarget.blur();
+                wake.current();
+              }}>
+                <Tag size={16} aria-hidden="true" /> <span className="flight-deck-label">Names</span>
               </button>
               <button type="button" className="flight-deck-button" aria-pressed={mapOpen} onClick={(event) => {
                 overview.current = !overview.current;
