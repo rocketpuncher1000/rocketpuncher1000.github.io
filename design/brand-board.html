@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Puncher | Brand Board: Mission Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void:#03060c; --carbon:#070d18; --elev:#0b1424; --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
+    --text:#eef4fc; --text2:#9fb0c7; --text3:#8a9bb3;
+    --cobalt:#3b82f6; --ice:#60a5fa; --cyan:#38bdf8; --amber:#fbbf24; --live:#34d399;
+    --paper:#eef3f9; --card:#fff; --ink:#0f172a; --ink2:#475569; --ink3:#556377; --inkc:#1d4ed8; --rule:rgba(15,23,42,.14);
+    --sans:"Schibsted Grotesk",system-ui,sans-serif; --serif:"Instrument Serif",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,monospace; --pixel:"Silkscreen",monospace;
+    --wrap:min(1120px,calc(100% - 2.5rem));
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+  h1,h2,h3,h4,p{margin:0} ul,ol{margin:0;padding:0;list-style:none} img{max-width:100%;display:block}
+  a{color:var(--inkc)} :focus-visible{outline:2px solid var(--inkc);outline-offset:3px}
+  .wrap{width:var(--wrap);margin-inline:auto}
+  .k{font:600 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--inkc)}
+  .dark .k{color:var(--cyan)}
+  .sec{padding-block:clamp(3rem,6vw,5rem);border-top:1px solid var(--rule)}
+  .sec.dark{background:var(--void);color:var(--text);border-top:0}
+  .sh{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1.3rem;align-items:end;margin-bottom:2rem}
+  .sh .n{grid-row:span 2;font:400 clamp(3.2rem,7vw,5rem)/.8 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(29,78,216,.45)}
+  .dark .sh .n{-webkit-text-stroke-color:var(--line2)}
+  .sh h2{font-size:clamp(1.7rem,3.2vw,2.5rem);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+  .sh h2 em{font:italic 400 1.1em/1 var(--serif);color:var(--inkc)} .dark .sh h2 em{color:var(--ice)}
+  .sh p.d{grid-column:2;color:var(--ink2);max-width:62ch;margin-top:.5rem} .dark .sh p.d{color:var(--text2)}
+  .mono{font-family:var(--mono)}
+
+  /* hero */
+  .hero{background:var(--void);color:var(--text);position:relative;overflow:clip;padding-block:clamp(2.5rem,6vw,4.5rem) clamp(3rem,6vw,5rem);background-image:linear-gradient(to right,rgba(56,189,248,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.045) 1px,transparent 1px);background-size:36px 36px}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 46rem 28rem at 88% 0,rgba(59,130,246,.25),transparent 60%)}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:2.5rem;align-items:center}
+  .mh{display:flex;justify-content:space-between;gap:1rem;padding-block:.8rem;border-block:1px solid var(--line);font:500 .68rem/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:2.4rem;position:relative}
+  .mh b{color:var(--text)}
+  .hero h1{font-size:clamp(2.6rem,6vw,4.9rem);font-weight:700;letter-spacing:-.05em;line-height:.98;margin-block:1rem 1.2rem}
+  .hero h1 em{font:italic 400 1.08em/.9 var(--serif);color:var(--ice);letter-spacing:-.02em}
+  .hero .lede{color:var(--text2);max-width:52ch;font-size:1.08rem}
+  .badge{justify-self:end;width:min(100%,17rem);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(96,165,250,.45);padding:1rem}
+  .badge img{width:100%;height:100%;border-radius:50%;box-shadow:0 0 60px -10px rgba(59,130,246,.6)}
+
+  /* verdict */
+  .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .vcard{padding:1.4rem;border-radius:1rem;background:var(--card);border:1px solid var(--rule)}
+  .vcard .k{display:block;margin-bottom:.7rem}
+  .vcard h3{font-size:1.15rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.4rem}
+  .vcard p{color:var(--ink2);font-size:.92rem}
+  .vcard.hl{background:var(--void);color:var(--text);border-color:#1c2a44} .vcard.hl p{color:var(--text2)} .vcard.hl .k{color:var(--amber)}
+
+  /* shift table */
+  .shift{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--rule);border-radius:1rem;overflow:hidden;font-size:.92rem}
+  .shift th,.shift td{padding:.9rem 1.1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+  .shift thead th{font:600 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);background:#f6f9fc}
+  .shift tbody th{font-weight:650;width:18%}
+  .shift td:nth-child(2){color:var(--ink2)} .shift td:nth-child(3){background:rgba(29,78,216,.05)}
+  .shift tr:last-child>*{border-bottom:0}
+  .keep{display:inline-block;margin-left:.4rem;font:600 .62rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.15rem .4rem;border-radius:3px;background:rgba(5,150,105,.12);color:#047857;vertical-align:middle}
+
+  /* two-door */
+  .doors{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.2rem}
+  .door{padding:1.3rem;border-radius:1rem;border:1px dashed var(--rule);background:rgba(255,255,255,.6)}
+  .door b{display:block;margin-bottom:.3rem} .door p{color:var(--ink2);font-size:.9rem}
+
+  /* voice */
+  .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .pil{padding:1.3rem;border:1px solid var(--line2);border-radius:1rem;background:var(--elev)}
+  .pil h3{font:italic 400 1.9rem/1 var(--serif);color:var(--ice);margin-bottom:.5rem} .pil p{color:var(--text2);font-size:.9rem}
+  .lines{margin-top:1.2rem;display:grid;gap:.6rem}
+  .ln{display:grid;grid-template-columns:7rem 1fr 1fr;gap:1rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:.7rem;background:var(--carbon);font-size:.92rem;align-items:start}
+  .ln .l{font:600 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3);padding-top:.15rem}
+  .ln .was{color:var(--text3);text-decoration:line-through;text-decoration-color:rgba(138,155,179,.5)} .ln .now{color:var(--text)}
+  .ln .now::before{content:"→ ";color:var(--amber)}
+
+  /* mark */
+  .marks{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1.2rem}
+  .mark{display:grid;place-items:center;padding:2rem;border-radius:1rem;background:var(--void);border:1px solid #1c2a44}
+  .mark img{width:9rem;height:9rem;border-radius:50%;border:2px solid rgba(96,165,250,.5)}
+  .locks{display:grid;gap:1rem}
+  .lock{display:flex;align-items:center;gap:1rem;padding:1.3rem 1.5rem;border-radius:1rem;border:1px solid var(--rule);background:var(--card)}
+  .lock.d{background:var(--void);border-color:#1c2a44;color:var(--text)}
+  .lock img{width:2.6rem;height:2.6rem;border-radius:50%;border:1.5px solid rgba(96,165,250,.5)}
+  .lock .w{font:400 1.05rem var(--pixel);letter-spacing:.08em;text-transform:uppercase;line-height:1.1}
+  .lock small{display:block;margin-top:.3rem;font:500 .72rem var(--mono);color:var(--ink3);letter-spacing:.04em}
+  .lock.d small{color:var(--text3)}
+  .rules{margin-top:1rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;font-size:.88rem;color:var(--ink2)}
+  .rules p{padding:.9rem 1rem;border-left:3px solid var(--inkc);background:rgba(29,78,216,.05)}
+
+  /* color */
+  .sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem}
+  .sw li{border-radius:.9rem;overflow:hidden;border:1px solid var(--line2);background:var(--elev)}
+  .sw .c{height:5.2rem;display:flex;align-items:flex-end;padding:.5rem .7rem;font:600 .68rem var(--mono)}
+  .sw .t{padding:.7rem .8rem .9rem;font-size:.8rem;color:var(--text2)} .sw .t b{display:block;color:var(--text);font-size:.88rem;margin-bottom:.1rem} .sw .t code{font:500 .7rem var(--mono);color:var(--cyan)}
+  .sw.p li{background:var(--card);border-color:var(--rule)} .sw.p .t{color:var(--ink2)} .sw.p .t b{color:var(--ink)} .sw.p .t code{color:var(--inkc)}
+  .sw-label{font:600 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin:1.6rem 0 .8rem}
+  .ratio{display:flex;height:3.2rem;border-radius:.7rem;overflow:hidden;border:1px solid var(--line2);margin-top:1.8rem}
+  .ratio span{display:grid;place-items:center;font:600 .68rem var(--mono);color:#fff;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+  .ct{margin-top:1.6rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+  .ct div{padding:.8rem .9rem;border-radius:.7rem;border:1px solid var(--line2);font-size:.82rem}
+  .ct b{font:700 1.25rem var(--sans);display:block;letter-spacing:-.02em}
+  .ct small{font:500 .66rem var(--mono);opacity:.85;letter-spacing:.04em}
+  .warn{margin-top:1.2rem;padding:1rem 1.2rem;border:1px solid rgba(251,191,36,.45);border-radius:.8rem;background:rgba(251,191,36,.07);color:var(--text);font-size:.9rem}
+  .warn b{color:var(--amber)}
+
+  /* type */
+  .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .ty{padding:1.5rem;border-radius:1rem;background:var(--card);border:1px solid var(--rule)}
+  .ty .role{font:600 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--inkc)}
+  .ty .spec{margin-block:.8rem .6rem;line-height:1.02;overflow-wrap:anywhere}
+  .ty p{color:var(--ink2);font-size:.88rem}
+  .ty.new{border:2px solid var(--inkc)} .ty.new .role::after{content:" · new";color:#047857}
+  .scale{margin-top:1rem;background:var(--card);border:1px solid var(--rule);border-radius:1rem;overflow:hidden}
+  .scale div{display:grid;grid-template-columns:8rem 1fr 11rem;gap:1rem;align-items:baseline;padding:.9rem 1.2rem;border-bottom:1px solid var(--rule)} .scale div:last-child{border:0}
+  .scale small{font:500 .7rem var(--mono);color:var(--ink3)}
+
+  /* components */
+  .comps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .cp{padding:1.4rem;border-radius:1rem;background:var(--carbon);border:1px solid var(--line2)}
+  .cp.l{background:var(--paper);border-color:var(--rule);color:var(--ink)}
+  .cp>.k{display:block;margin-bottom:1rem}
+  .cp.l>.k{color:var(--inkc)} .cp>.k{color:var(--cyan)}
+  .row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+  .btn{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.15rem;border-radius:.6rem;font:600 .92rem var(--sans);border:1px solid transparent;text-decoration:none}
+  .go{background:var(--amber);color:var(--void);box-shadow:0 0 0 1px rgba(251,191,36,.4),0 10px 28px -10px rgba(251,191,36,.55)}
+  .gh{color:var(--text);border-color:var(--line2)} .ice{background:var(--ice);color:var(--void)}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .6rem;border:1px solid var(--line2);border-radius:99px;font:500 .72rem var(--mono);color:var(--text2)}
+  .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+  .tag{font:400 .66rem var(--pixel);letter-spacing:.1em;text-transform:uppercase;background:var(--amber);color:var(--void);padding:.35rem .6rem;border-radius:3px}
+  .st{font:600 .64rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.2rem .5rem;border-radius:3px;border:1px solid var(--line2);color:var(--text2)}
+  .stat .lab{font:500 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+  .stat .num{display:block;margin-block:.4rem .1rem;font:700 3rem/1 var(--sans);letter-spacing:-.045em;color:var(--text)} .stat .num small{font-size:.42em;color:var(--text3);font-weight:500}
+  .xp{height:8px;margin-top:.8rem;border-radius:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 8px);position:relative;overflow:hidden}
+  .xp::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:repeating-linear-gradient(90deg,var(--cyan) 0 6px,transparent 6px 8px)}
+  .story{padding:1.1rem 1.2rem;background:#fff;border:1px solid var(--rule);border-radius:.9rem}
+  .story .top{display:flex;justify-content:space-between;font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:.4rem}
+  .story h3{font-size:1.15rem;font-weight:700;letter-spacing:-.02em} .story p{margin-top:.3rem;color:var(--ink2);font-size:.88rem}
+  .story .chip{background:#fff;border-color:var(--rule);color:var(--ink2)}
+  .stage{display:flex;flex-direction:column;gap:.35rem;max-width:12rem;font:500 .68rem/1 var(--mono);letter-spacing:.1em;color:var(--text3);text-transform:uppercase}
+  .stage b{color:var(--cyan)} .stage i{display:block;height:3px;border-radius:2px;background:var(--line)} .stage i::after{content:"";display:block;height:100%;width:43%;background:linear-gradient(90deg,var(--cobalt),var(--cyan))}
+  .fold{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:end} .fold .n{grid-row:span 2;font:400 4rem/.8 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(29,78,216,.5)} .fold h3{font-size:1.4rem;font-weight:700;letter-spacing:-.03em} .fold h3 em{font:italic 400 1.1em var(--serif);color:var(--inkc)}
+
+  /* funnel */
+  .funnel{display:grid;gap:.45rem}
+  .fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.4rem;align-items:center}
+  .fb{margin-inline:auto;width:var(--w);min-height:3.3rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.5rem 1.1rem;background:linear-gradient(90deg,var(--cobalt),var(--cyan));color:var(--void);font:700 .95rem var(--sans);letter-spacing:-.01em;clip-path:polygon(0 0,100% 0,calc(100% - 1.1rem) 100%,1.1rem 100%)}
+  .fb span{font:600 .66rem var(--mono);letter-spacing:.12em}
+  .fr.last .fb{background:var(--amber)}
+  .ft b{display:block;font-size:.95rem;color:var(--text)} .ft p{font-size:.84rem;color:var(--text2)} .ft p span{font:600 .64rem var(--mono);letter-spacing:.1em;color:var(--cyan);text-transform:uppercase;margin-right:.3rem}
+
+  /* gamification */
+  .dd{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .dd>div{padding:1.4rem;border-radius:1rem;background:var(--card);border:1px solid var(--rule)}
+  .dd h3{font:600 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8rem}
+  .dd .y h3{color:#047857} .dd .x h3{color:#b91c1c}
+  .dd li{padding:.55rem 0 .55rem 1.5rem;position:relative;border-bottom:1px solid var(--rule);font-size:.92rem;color:var(--ink2)} .dd li:last-child{border:0}
+  .dd .y li::before{content:"+";position:absolute;left:0;font:700 1rem var(--mono);color:#047857} .dd .x li::before{content:"–";position:absolute;left:0;font:700 1rem var(--mono);color:#b91c1c}
+  .dd li b{color:var(--ink)}
+
+  /* rollout */
+  .roll{width:100%;border-collapse:collapse;font-size:.9rem;background:var(--card);border:1px solid var(--rule);border-radius:1rem;overflow:hidden}
+  .roll th,.roll td{padding:.8rem 1.1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)} .roll tr:last-child>*{border:0}
+  .roll thead th{font:600 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);background:#f6f9fc}
+  .roll code{font:500 .78rem var(--mono);color:var(--inkc);background:rgba(29,78,216,.07);padding:.1rem .35rem;border-radius:3px;white-space:nowrap}
+  .eff{font:600 .64rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.15rem .45rem;border-radius:3px;white-space:nowrap}
+  .eff.s{background:rgba(5,150,105,.12);color:#047857} .eff.m{background:rgba(180,83,9,.12);color:#92400e} .eff.l{background:rgba(185,28,28,.1);color:#b91c1c}
+  footer.end{background:var(--void);color:var(--text3);padding-block:1.6rem;font:500 .72rem var(--mono)}
+  footer.end .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+  @media (max-width:900px){
+    .hero .wrap,.marks,.types,.comps,.dd,.doors{grid-template-columns:1fr} .badge{justify-self:start;width:10rem}
+    .verdict,.pillars,.rules{grid-template-columns:1fr} .sw{grid-template-columns:repeat(3,minmax(0,1fr))} .ct{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ln{grid-template-columns:1fr} .fr{grid-template-columns:1fr;gap:.4rem;margin-bottom:.8rem} .scale div{grid-template-columns:1fr;gap:.2rem}
+    .roll{display:block;overflow-x:auto} .shift{display:block;overflow-x:auto}
+  }
+  @media (max-width:560px){ .sw{grid-template-columns:repeat(2,minmax(0,1fr))} .sh{grid-template-columns:1fr} .sh p.d{grid-column:1} .sh .n{grid-row:auto} .mh span:last-child{display:none} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap" style="display:block;padding:0"><div class="mh"><span><b>Brand Board</b> · Mission Brief · v1</span><span>Christine Mosqueda / Rocket Puncher</span></div></div>
+  <div class="wrap">
+    <div>
+      <p class="k" style="color:var(--cyan)">Direction for rocketpuncher.vercel.app</p>
+      <h1>A personal journal that <em>works like</em> a magazine funnel.</h1>
+      <p class="lede">Keep the orbital space world and the game. Change what the first screen asks of a visitor, the order they meet your work in, and the one action you want at the end.</p>
+    </div>
+    <div class="badge"><img src="../src/assets/rocket-puncher-avatar.svg" alt="Rocket Puncher avatar: a blue rocket inside a dashed orbit ring"></div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section class="sec" aria-labelledby="s1"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">01</span><p class="k">The read</p><h2 id="s1">Is it a journal? <em>Yes, and that’s the gap.</em></h2><p class="d">Based on the code in this repo (not a rendered review), the site is already well built. It is built for someone who is browsing, not someone who is deciding.</p></header>
+  <div class="verdict">
+    <article class="vcard"><span class="k">What the code says</span><h3>It reads as a README / notebook</h3><p>A single 46rem text column, a left rail, “rocketpuncher1000 / README”, a mono-type voice, writing in Bisaya and English, an art gallery, a status badge reading “open for comms”. It is personal, honest and distinctive.</p></article>
+    <article class="vcard"><span class="k">What it costs you</span><h3>Leads have to work to find the pitch</h3><p>The hero’s only prominent action is “Play Rocket Puncher”. “Send an inquiry” sits in the footer. Your strongest proof (77.95 SUS, 98.2% reliability) is inside a case study. Your three-step method exists in <span class="mono">workflowApproach.ts</span> but only appears inside the game.</p></article>
+    <article class="vcard hl"><span class="k">Recommendation</span><h3>Hybrid: magazine funnel on the surface, game underneath</h3><p>Lead with one promise, one proof strip and one action. Order sections like a story: hook, proof, method, work, tools, writing, brief. Move the game and the art gallery to “side quests”, after the call to action.</p></article>
+  </div>
+</div></section>
+
+<!-- 02 -->
+<section class="sec" style="background:#e6edf6" aria-labelledby="s2"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">02</span><p class="k">What changes, what stays</p><h2 id="s2">Same universe, <em>sharper front door</em></h2></header>
+  <table class="shift">
+    <thead><tr><th scope="col">Layer</th><th scope="col">Today (journal)</th><th scope="col">Proposed (Mission Brief)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">First screen</th><td>Name, “System Analyst”, one line, pixel-space banner. “Play Rocket Puncher” is the standout button.</td><td>Your tagline as the headline, a one-sentence promise, <b>Send a mission brief</b> and <b>Download résumé</b>. A magazine masthead and “inside this issue” teasers.</td></tr>
+      <tr><th scope="row">Section order</th><td>Work, Tools, Writing, Experience, Art gallery, Contact</td><td>Hook, Proof, Method, Work, Tools, Writing + Flight log, Brief. Art gallery and game become “Side quests”.</td></tr>
+      <tr><th scope="row">Proof</th><td>Inside case-study pages.</td><td>A four-number strip directly under the cover, each with its source.</td></tr>
+      <tr><th scope="row">Navigation</th><td>Left rail with six links and no action.</td><td>Slim top bar with a persistent amber CTA and a “Stage 03 / 07” tracker.</td></tr>
+      <tr><th scope="row">Contact</th><td>Footer button opens a modal that makes an email draft.</td><td>A full section with an inline form, three direct lines and the résumé.</td></tr>
+      <tr><th scope="row">Orbital palette, pixel space, mono labels <span class="keep">keep</span></th><td colspan="2">Obsidian + cobalt + ice, blueprint grid, corner brackets, the ship sprite and starfield, JetBrains Mono for data, Silkscreen for game labels, the rocket avatar.</td></tr>
+      <tr><th scope="row">The game <span class="keep">keep</span></th><td colspan="2">/rocket-puncher stays exactly as it is. It becomes a reward for curious visitors, not the front door.</td></tr>
+    </tbody>
+  </table>
+  <div class="doors">
+    <div class="door"><b>Fast lane (recruiter, 60 seconds)</b><p>Cover → proof strip → résumé button. Never forced through a game.</p></div>
+    <div class="door"><b>Explorer lane (peer, client, curious)</b><p>Method → work → tools → writing → side quests. This is where the personality pays off.</p></div>
+  </div>
+</div></section>
+
+<!-- 03 voice -->
+<section class="sec dark" aria-labelledby="s3"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">03</span><p class="k">Voice</p><h2 id="s3">Plain first, <em>playful on purpose</em></h2><p class="d">Game vocabulary labels the container. Plain language carries the information.</p></header>
+  <div class="pillars">
+    <article class="pil"><h3>Plain</h3><p>Say what you did and what happened. Short sentences, first person, no jargon a hiring manager would have to look up.</p></article>
+    <article class="pil"><h3>Precise</h3><p>Numbers with a source. “77.95 SUS on QuickEase 2.0”, never “great usability”.</p></article>
+    <article class="pil"><h3>Playful</h3><p>One game word per heading, in the label, not the sentence: “Flight plan”, “Cover stories”, “The hangar”.</p></article>
+  </div>
+  <div class="lines">
+    <div class="ln"><span class="l">Primary CTA</span><span class="was">Send an inquiry</span><span class="now">Send a mission brief</span></div>
+    <div class="ln"><span class="l">Method</span><span class="was">Workflow principles (hidden in the game)</span><span class="now">Flight plan: Discover, Define, Validate</span></div>
+    <div class="ln"><span class="l">Nav</span><span class="was">Work · Tools · Writing · Experience · Art gallery · Contact</span><span class="now">Proof · Method · Work · Tools · Writing · [Send a brief]</span></div>
+    <div class="ln"><span class="l">Contact</span><span class="was">Contact</span><span class="now">Got a messy workflow? Send a brief.</span></div>
+  </div>
+</div></section>
+
+<!-- 04 mark -->
+<section class="sec" aria-labelledby="s4"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">04</span><p class="k">Mark &amp; lockups</p><h2 id="s4">One rocket, <em>two voices</em></h2><p class="d">Keep the existing avatar. Use “Christine Mosqueda” when the audience is hiring, “Rocket Puncher” when the audience is playing.</p></header>
+  <div class="marks">
+    <div class="mark"><img src="../src/assets/rocket-puncher-avatar.svg" alt="Rocket Puncher avatar"></div>
+    <div class="locks">
+      <div class="lock d"><img src="../src/assets/rocket-puncher-avatar.svg" alt=""><div><div class="w" style="color:var(--text)">Rocket Puncher</div><small>Christine Mosqueda · System Analyst</small></div></div>
+      <div class="lock"><img src="../src/assets/rocket-puncher-avatar.svg" alt=""><div><div class="w">Rocket Puncher</div><small>Christine Mosqueda · System Analyst</small></div></div>
+    </div>
+  </div>
+  <div class="rules"><p><b>Clear space:</b> keep one avatar-radius of empty space on every side.</p><p><b>Minimum size:</b> 28px avatar. Below that, use the wordmark alone.</p><p><b>Wordmark:</b> Silkscreen, uppercase, +0.08em tracking. Never set in a sentence.</p></div>
+</div></section>
+
+<!-- 05 color -->
+<section class="sec dark" aria-labelledby="s5"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">05</span><p class="k">Colour</p><h2 id="s5">Orbital Carbon, <em>plus one signal colour</em></h2><p class="d">Your existing tokens, untouched, with one rule added: amber means “do this”. It is used for the primary action and nothing else.</p></header>
+  <p class="sw-label" style="margin-top:0">Space (cover, proof, tools, brief)</p>
+  <ul class="sw">
+    <li><div class="c" style="background:#03060c;color:#eef4fc">Void</div><div class="t"><b>Page ground</b><code>#03060C</code></div></li>
+    <li><div class="c" style="background:#070d18;color:#eef4fc">Carbon</div><div class="t"><b>Bands, cards</b><code>#070D18</code></div></li>
+    <li><div class="c" style="background:#0b1424;color:#eef4fc">Elevated</div><div class="t"><b>Raised panels</b><code>#0B1424</code></div></li>
+    <li><div class="c" style="background:#3b82f6;color:#03060c">Cobalt</div><div class="t"><b>Brand, rims</b><code>#3B82F6</code></div></li>
+    <li><div class="c" style="background:#60a5fa;color:#03060c">Ice</div><div class="t"><b>Links, emphasis</b><code>#60A5FA</code></div></li>
+    <li><div class="c" style="background:#38bdf8;color:#03060c">Cyan</div><div class="t"><b>Labels, HUD</b><code>#38BDF8</code></div></li>
+  </ul>
+  <p class="sw-label">Paper (method, work, writing) and signals</p>
+  <ul class="sw p">
+    <li><div class="c" style="background:#eef3f9;color:#0f172a">Paper</div><div class="t"><b>Reading ground</b><code>#EEF3F9</code></div></li>
+    <li><div class="c" style="background:#fff;color:#0f172a;border-bottom:1px solid var(--rule)">Card</div><div class="t"><b>Cards on paper</b><code>#FFFFFF</code></div></li>
+    <li><div class="c" style="background:#0f172a;color:#eef4fc">Ink</div><div class="t"><b>Text on paper</b><code>#0F172A</code></div></li>
+    <li><div class="c" style="background:#1d4ed8;color:#fff">Cobalt ink</div><div class="t"><b>Links on paper</b><code>#1D4ED8</code></div></li>
+    <li><div class="c" style="background:#fbbf24;color:#03060c">Arcade amber</div><div class="t"><b>Action only</b><code>#FBBF24</code></div></li>
+    <li><div class="c" style="background:#34d399;color:#03060c">Live</div><div class="t"><b>Status dot</b><code>#34D399</code></div></li>
+  </ul>
+  <div class="ratio" role="img" aria-label="Proportion: 60 percent space, 25 percent paper, 10 percent cobalt and ice, 5 percent amber">
+    <span style="flex:60;background:#070d18">60% SPACE</span><span style="flex:25;background:#556377">25% PAPER</span><span style="flex:10;background:#2563eb">10% BLUE</span><span style="flex:5;background:#fbbf24;color:#03060c">5%</span>
+  </div>
+  <div class="ct">
+    <div style="background:#03060c;color:#eef4fc"><b>18.3:1</b><small>Text on Void · AAA</small></div>
+    <div style="background:#03060c;color:#9fb0c7"><b>9.2:1</b><small>Secondary on Void · AAA</small></div>
+    <div style="background:#fbbf24;color:#03060c"><b>12.2:1</b><small>Void on Amber · AAA</small></div>
+    <div style="background:#eef3f9;color:#475569"><b>6.8:1</b><small>Ink-2 on Paper · AA</small></div>
+  </div>
+  <p class="warn"><b>Fix while you’re here.</b> In <span class="mono">src/index.css</span>, <span class="mono">--orb-muted: #64748b</span> measures 4.26:1 on the dark page and 4.27:1 on the light one, so small muted text falls below the 4.5:1 AA line. This board uses <span class="mono">#8a9bb3</span> on dark (7.2:1) and <span class="mono">#556377</span> on paper (5.5:1) instead.</p>
+</div></section>
+
+<!-- 06 type -->
+<section class="sec" aria-labelledby="s6"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">06</span><p class="k">Type</p><h2 id="s6">One new face, <em>for the magazine feel</em></h2><p class="d">Three of these four fonts are already loaded in <span class="mono">index.html</span>. Instrument Serif is the single addition: italic only, one or two words per headline.</p></header>
+  <div class="types">
+    <div class="ty"><p class="role">Headlines &amp; body · Schibsted Grotesk</p><p class="spec" style="font:700 2.6rem/1 var(--sans);letter-spacing:-.045em">Buildable systems</p><p>700 for headlines at −0.04em tracking, 400–500 for body at 16–18px. Already your site font.</p></div>
+    <div class="ty new"><p class="role">Editorial accent · Instrument Serif</p><p class="spec" style="font:italic 400 3rem/1 var(--serif)">buildable</p><p>Italic 400 only. Colour: Ice on space, Cobalt ink on paper. Also used for the outlined section numerals.</p></div>
+    <div class="ty"><p class="role">Data &amp; labels · JetBrains Mono</p><p class="spec" style="font:600 1.15rem/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase">Stage 03 / 07 · Method</p><p>Kickers, sources, dates, stat labels. 11–12px minimum, uppercase with +0.12em tracking.</p></div>
+    <div class="ty"><p class="role">Game labels · Silkscreen</p><p class="spec" style="font:400 1.2rem/1.2 var(--pixel);letter-spacing:.1em;text-transform:uppercase">Flagship case study</p><p>Tags, HUD, wordmark only. Never a sentence, never below 10px.</p></div>
+  </div>
+  <div class="scale">
+    <div><small>Cover H1</small><span style="font:700 2.1rem/1 var(--sans);letter-spacing:-.045em">Turning workflows into systems</span><small>clamp 40–75px / 700</small></div>
+    <div><small>Section H2</small><span style="font:700 1.6rem/1 var(--sans);letter-spacing:-.035em">Selected work</span><small>clamp 29–45px / 700</small></div>
+    <div><small>Card title</small><span style="font:700 1.2rem/1 var(--sans);letter-spacing:-.02em">QuickEase 2.0</span><small>19–22px / 700</small></div>
+    <div><small>Body</small><span style="font-size:1rem">I map how people actually work.</span><small>16–18px / 400</small></div>
+  </div>
+</div></section>
+
+<!-- 07 components -->
+<section class="sec dark" aria-labelledby="s7"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">07</span><p class="k">Components</p><h2 id="s7">A small kit, <em>repeated</em></h2><p class="d">Every section is assembled from these. Repetition is what makes a page feel like one magazine rather than a pile of sections.</p></header>
+  <div class="comps">
+    <div class="cp"><span class="k">Buttons · one amber per screen</span><div class="row"><a class="btn go" href="#">Send a mission brief →</a><a class="btn gh" href="#">Download résumé</a><a class="btn ice" href="#">Download</a></div></div>
+    <div class="cp"><span class="k">Chips, status, tag</span><div class="row"><span class="chip"><span class="dot"></span> Open for comms</span><span class="st">In progress</span><span class="st" style="color:var(--live);border-color:rgba(52,211,153,.4)">Stable</span><span class="tag">Flagship case study</span></div></div>
+    <div class="cp"><span class="k">Proof tile · the XP bar shows the real value</span><div class="stat"><span class="lab">Usability · SUS</span><span class="num">77.95<small>/100</small></span><div class="xp" style="--v:77.95%"></div></div></div>
+    <div class="cp"><span class="k">Stage tracker (in the nav)</span><div class="stage"><span>Stage <b>03</b> / 07 · <b>Method</b></span><i></i></div><p style="margin-top:1rem;color:var(--text2);font-size:.88rem">Shows visitors where they are in the story. It is the quiet gamification that also makes the funnel visible.</p></div>
+    <div class="cp l"><span class="k">Section header with folio</span><div class="fold"><span class="n">04</span><p class="k">Cover stories</p><h3>Selected <em>work</em></h3></div></div>
+    <div class="cp l"><span class="k">Story card</span><div class="story"><div class="top"><span>Product Designer &amp; Full-stack</span><span class="chip">Live</span></div><h3>Portfolio Custom CMS ↗</h3><p>I built an editor that lets me publish Markdown articles through GitHub and Vercel.</p></div></div>
+  </div>
+</div></section>
+
+<!-- 08 funnel -->
+<section class="sec dark" style="border-top:1px solid var(--line)" aria-labelledby="s8"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">08</span><p class="k">Funnel blueprint</p><h2 id="s8">Seven stages, <em>one ask</em></h2><p class="d">Each stage has one job and one thing worth measuring. The page narrows toward the brief.</p></header>
+  <div class="funnel">
+    <div class="fr"><div class="fb" style="--w:100%">01 Hook <span>COVER</span></div><div class="ft"><b>Who, what and for whom, in five seconds</b><p><span>Measure</span>Cover CTA click-through; share of visitors who scroll past the fold</p></div></div>
+    <div class="fr"><div class="fb" style="--w:90%">02 Proof <span>4 STATS</span></div><div class="ft"><b>“Is she credible?” answered with sourced numbers</b><p><span>Measure</span>Scroll depth to stage 03</p></div></div>
+    <div class="fr"><div class="fb" style="--w:80%">03 Method <span>FLIGHT PLAN</span></div><div class="ft"><b>“How does she work?” Discover, Define, Validate</b><p><span>Measure</span>Time on section</p></div></div>
+    <div class="fr"><div class="fb" style="--w:70%">04 Work <span>COVER STORIES</span></div><div class="ft"><b>“Show me it applied.” One flagship, three supporting</b><p><span>Measure</span>Case-study opens</p></div></div>
+    <div class="fr"><div class="fb" style="--w:60%">05 Tools <span>HANGAR</span></div><div class="ft"><b>“Can I try it?” Four installable products</b><p><span>Measure</span>Download and source clicks</p></div></div>
+    <div class="fr"><div class="fb" style="--w:50%">06 Notes <span>LOG</span></div><div class="ft"><b>Thinking and history, for the careful reader</b><p><span>Measure</span>Article opens</p></div></div>
+    <div class="fr last"><div class="fb" style="--w:40%">07 Brief <span>CTA</span></div><div class="ft"><b>The single conversion, repeated in the nav and cover</b><p><span>Measure</span>Briefs started and sent; résumé downloads</p></div></div>
+  </div>
+  <p class="warn" style="margin-top:2rem"><b>Measure it, or you can’t tell whether it worked.</b> Nothing in the repo currently tracks visits or clicks. A privacy-friendly analytics tool plus one event per row above is enough. The current inquiry flow also ends in a <span class="mono">mailto:</span> draft, so a lead is lost silently if the visitor’s email app doesn’t open. Consider a small <span class="mono">/api</span> endpoint that stores the brief too.</p>
+</div></section>
+
+<!-- 09 game rules -->
+<section class="sec" aria-labelledby="s9"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">09</span><p class="k">Gamification rules</p><h2 id="s9">The game is <em>garnish</em>, never a gate</h2></header>
+  <div class="dd">
+    <div class="y"><h3>Do</h3><ul>
+      <li><b>Make data feel like a HUD.</b> XP bars show real values (77.95% fill = 77.95 SUS).</li>
+      <li><b>Number the story.</b> “Stage 03 / 07” and outlined folios give a sense of progress.</li>
+      <li><b>Use game words in labels:</b> Flight plan, Cover stories, The hangar, Flight log, Side quests.</li>
+      <li><b>Keep the pixel scene</b> in the cover and the starfield as ambient texture.</li>
+      <li><b>Reward exploration</b> with the playable station after the CTA.</li>
+    </ul></div>
+    <div class="x"><h3>Don’t</h3><ul>
+      <li><b>Don’t gate content</b> behind the game or an interaction.</li>
+      <li><b>Don’t put “Play” above “Send a brief”</b> in the hero.</li>
+      <li><b>Don’t invent numbers</b> to fill a stat tile. Four true stats beat six padded ones.</li>
+      <li><b>Don’t use a second signal colour.</b> Amber is the only “act now”.</li>
+      <li><b>Don’t animate content.</b> Motion stays in the scene, and stops under reduced-motion.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- 10 rollout -->
+<section class="sec" style="background:#e6edf6" aria-labelledby="s10"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">10</span><p class="k">If you like it</p><h2 id="s10">Rollout map <em>for this repo</em></h2><p class="d">Nothing has been changed in <span class="mono">src/</span>. This is how the prototype would land.</p></header>
+  <table class="roll">
+    <thead><tr><th scope="col">Change</th><th scope="col">Where</th><th scope="col">Effort</th></tr></thead>
+    <tbody>
+      <tr><td>Fix muted-text contrast; add <span class="mono">--font-display</span></td><td><code>src/index.css</code>, <code>index.html</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>New hero: tagline H1, promise, two CTAs, masthead, “inside this issue”</td><td><code>src/pages/Home.tsx</code>, <code>src/editorial.css</code></td><td><span class="eff m">Medium</span></td></tr>
+      <tr><td>Proof strip, fed from case-study frontmatter instead of hard-coded numbers</td><td>new <code>ProofStrip.tsx</code>, <code>src/lib/content.ts</code></td><td><span class="eff m">Medium</span></td></tr>
+      <tr><td>Method section: reuse the existing data</td><td><code>src/data/workflowApproach.ts</code> (unused on the home page)</td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Reorder sections; art gallery moves to side quests</td><td><code>src/pages/Home.tsx</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Replace the left rail with a top bar + CTA + stage tracker on the home page</td><td><code>src/components/PortfolioNavigation.tsx</code>, <code>src/editorial.css</code></td><td><span class="eff l">Larger</span></td></tr>
+      <tr><td>Inline brief form, résumé link, side quests</td><td><code>src/components/ContactSection.tsx</code>, <code>StatusTicketModal.tsx</code></td><td><span class="eff m">Medium</span></td></tr>
+      <tr><td>Update SEO title and description to match the new promise</td><td><code>index.html</code>, <code>src/lib/seo.ts</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Event tracking + stored briefs</td><td>new <code>api/brief.js</code>, analytics snippet</td><td><span class="eff m">Medium</span></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<footer class="end"><div class="wrap"><span>Brand Board · Mission Brief v1</span><span>Companion: design/funnel-prototype.html</span></div></footer>
+</body>
+</html>

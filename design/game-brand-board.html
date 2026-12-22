@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Puncher | Brand Board: Stylized Flight Deck (game)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--void:#060918;--carbon:#0b1226;--elev:#101a38;--line:rgba(148,163,184,.18);--line2:rgba(148,163,184,.3);--text:#eef4fc;--text2:#a9b9d4;--text3:#8fa2c2;--amber:#fbbf24;--cyan:#38bdf8;--ice:#a5ccff;
+    --paper:#eef3f9;--card:#fff;--ink:#0f172a;--ink2:#475569;--ink3:#556377;--inkc:#1d4ed8;--rule:rgba(15,23,42,.14);
+    --sans:"Schibsted Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--pixel:"Silkscreen",monospace;--wrap:min(1120px,calc(100% - 2.5rem))}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+  h1,h2,h3,h4,p{margin:0} ul,ol{margin:0;padding:0;list-style:none} a{color:var(--inkc)} :focus-visible{outline:2px solid var(--inkc);outline-offset:3px}
+  .wrap{width:var(--wrap);margin-inline:auto} .mono{font-family:var(--mono)}
+  .k{font:600 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--inkc)} .dark .k{color:var(--cyan)}
+  .sec{padding-block:clamp(3rem,6vw,5rem);border-top:1px solid var(--rule)} .sec.dark{background:var(--void);color:var(--text);border-top:0}
+  .sh{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1.3rem;align-items:end;margin-bottom:2rem}
+  .sh .n{grid-row:span 2;font:400 clamp(3rem,7vw,4.6rem)/.8 var(--pixel);color:transparent;-webkit-text-stroke:1px rgba(29,78,216,.5)} .dark .sh .n{-webkit-text-stroke-color:var(--line2)}
+  .sh h2{font-size:clamp(1.7rem,3.2vw,2.5rem);font-weight:700;letter-spacing:-.035em;line-height:1.08}
+  .sh .d{grid-column:2;color:var(--ink2);max-width:68ch;margin-top:.5rem} .dark .sh .d{color:var(--text2)}
+  code{font:500 .78rem var(--mono);color:var(--inkc);background:rgba(29,78,216,.07);padding:.1rem .35rem;border-radius:3px} .dark code{background:rgba(96,165,250,.14);color:var(--ice)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;background:var(--card);border:1px solid var(--rule);border-radius:1rem;overflow:hidden}
+  th,td{padding:.75rem 1.05rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)} tr:last-child>*{border-bottom:0}
+  thead th{font:600 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);background:#f6f9fc} td.n{font:600 .86rem var(--mono);white-space:nowrap}
+  .ok{color:#047857} .bad{color:#b91c1c} .dark .ok{color:#34d399}
+  .dark table{background:var(--elev);color:var(--text);border-color:var(--line2)} .dark thead th{background:var(--carbon);color:var(--text3)} .dark th,.dark td{border-color:var(--line)}
+  .panel{padding:1.4rem;border-radius:1rem;background:var(--card);border:1px solid var(--rule)} .panel h3{font:600 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8rem;color:var(--inkc)}
+  .panel li{padding:.55rem 0 .55rem 1.5rem;position:relative;border-bottom:1px solid var(--rule);font-size:.9rem;color:var(--ink2)} .panel li:last-child{border:0} .panel li b{color:var(--ink)}
+  .panel li::before{content:"+";position:absolute;left:0;font:700 1rem var(--mono);color:#047857} .panel.x li::before{content:"!";color:#92400e} .panel.m li::before{content:"–";color:var(--inkc)}
+  .dark .panel{background:var(--elev);border-color:var(--line2)} .dark .panel li{color:var(--text2);border-color:var(--line)} .dark .panel li b{color:var(--text)} .dark .panel h3{color:var(--cyan)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem} .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .note{margin-top:1.2rem;padding:1rem 1.2rem;border:1px solid rgba(251,191,36,.45);border-radius:.8rem;background:rgba(251,191,36,.08);font-size:.9rem;color:var(--ink)} .note b{color:#92400e} .dark .note{color:var(--text)} .dark .note b{color:var(--amber)}
+  .eff{font:600 .64rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.15rem .45rem;border-radius:3px;white-space:nowrap} .eff.s{background:rgba(5,150,105,.12);color:#047857} .eff.m{background:rgba(180,83,9,.12);color:#92400e} .eff.l{background:rgba(185,28,28,.1);color:#b91c1c}
+
+  .hero{background:var(--void);color:var(--text);padding-block:clamp(2.5rem,6vw,4.5rem);position:relative;overflow:clip;background-image:linear-gradient(to right,rgba(56,189,248,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.045) 1px,transparent 1px);background-size:36px 36px}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 46rem 28rem at 88% 0,rgba(124,92,230,.3),transparent 60%)} .hero .wrap{position:relative}
+  .mh{display:flex;justify-content:space-between;gap:1rem;padding-block:.8rem;border-block:1px solid var(--line);font:500 .68rem/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:2.4rem} .mh b{color:var(--text)}
+  .hero h1{font-size:clamp(2.5rem,5.8vw,4.5rem);font-weight:700;letter-spacing:-.05em;line-height:.98;margin-block:1rem 1.2rem;max-width:18ch} .hero h1 span{color:var(--ice)} .hero .lede{color:var(--text2);max-width:60ch;font-size:1.06rem}
+  .ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin-top:2.4rem}
+  .ba figure{margin:0;border:1px solid var(--line2);border-radius:1rem;overflow:hidden;background:var(--carbon)} .ba img{display:block;width:100%;height:auto}
+  .ba figcaption{padding:.8rem 1rem;font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3)} .ba figcaption b{color:var(--amber);margin-right:.5rem;font-family:var(--pixel);font-weight:400}
+  .tag{display:inline-block;margin-right:.4rem;padding:.12rem .45rem;border-radius:3px;font:600 .62rem var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .tag.b{background:rgba(185,28,28,.14);color:#b91c1c}.tag.a{background:rgba(5,150,105,.14);color:#047857}
+
+  .crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+  .crit li{display:grid;grid-template-columns:2rem 1fr;gap:.8rem;padding:1rem 1.1rem;border:1px solid var(--rule);border-radius:.9rem;background:var(--card);font-size:.9rem;color:var(--ink2)}
+  .crit li>span{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--amber);color:var(--void);font:700 .76rem var(--mono)} .crit b{display:block;color:var(--ink);margin-bottom:.15rem}
+  .keep{margin-top:1.2rem}
+
+  .pr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9rem}
+  .pr li{padding:1.2rem;border:1px solid var(--line2);border-radius:1rem;background:var(--elev)} .pr b{display:block;font:400 .72rem var(--pixel);letter-spacing:.1em;color:var(--amber);text-transform:uppercase;margin-bottom:.5rem} .pr p{font-size:.86rem;color:var(--text2)}
+
+  .ramp{display:flex;border-radius:.7rem;overflow:hidden;border:1px solid var(--line2)} .ramp i{flex:1;height:3.2rem;display:block}
+  .cap{display:flex;justify-content:space-between;gap:.3rem;margin-top:.4rem;font:500 .62rem var(--mono);color:var(--text3)}
+  .rb{padding:1.1rem;border:1px solid var(--line2);border-radius:1rem;background:var(--elev)} .rb h4{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.7rem;color:var(--text)} .rb p{margin-top:.7rem;font-size:.82rem;color:var(--text2)}
+  .decks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;margin-top:1rem}
+  .dk{border:1px solid var(--line2);border-radius:1rem;background:var(--elev);overflow:hidden} .dk .bar{height:.5rem} .dk .in{padding:1rem} .dk .no{font:700 1.5rem var(--pixel);letter-spacing:.06em} .dk h4{margin-top:.3rem;font-size:.95rem} .dk p{margin-top:.2rem;font:500 .68rem var(--mono);color:var(--text3)}
+
+  .sheet{display:grid;gap:1rem} .row{display:grid;gap:.8rem}
+  .cell{padding:1rem .7rem .8rem;border:1px solid var(--line2);border-radius:.9rem;background:linear-gradient(180deg,#0b1230,#0e1a44);text-align:center}
+  .cell canvas{image-rendering:pixelated;max-width:100%;height:auto} .cell b{display:block;margin-top:.55rem;font:600 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text)} .cell span{display:block;margin-top:.15rem;font-size:.74rem;color:var(--text3)}
+  .r6{grid-template-columns:repeat(6,minmax(0,1fr))} .r4{grid-template-columns:repeat(4,minmax(0,1fr))} .r5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .stage-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+  .gc{--acc:#3b82f6;--acc-d:#1e3a8a;--acc-l:#a5ccff;--glass:#0c1530;--edge:#6f9ecc66;padding:1.2rem;border-radius:1rem;background:linear-gradient(180deg,#0a1030,#101a44);border:1px solid var(--line2);display:grid;gap:.9rem;justify-items:start;color:var(--text)}
+  .gc .panel2{position:relative;display:flex;align-items:center;gap:.8rem;padding:.35rem .8rem;min-height:2.9rem;width:100%;background:linear-gradient(145deg,#7eafd426,transparent 56%),var(--glass);border:1px solid var(--edge);border-left:3px solid var(--acc);border-radius:.7rem;box-shadow:inset 0 1px 1px #d5eeff3a}
+  .gc .num{display:grid;place-items:center;min-width:2.4rem;height:2.1rem;padding-inline:.4rem;background:var(--acc-d);color:var(--acc-l);border:1px solid var(--acc);border-radius:.35rem;font:700 1rem var(--pixel);letter-spacing:.08em}
+  .gc h5{margin:0;font:700 .84rem var(--pixel);letter-spacing:.14em;text-transform:uppercase} .gc small{display:block;font-size:.76rem;color:#a9b9d4}
+  .gc .chip{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:0 .8rem;border:1px solid var(--edge);border-radius:.55rem;background:#0a1128;font:500 .76rem var(--mono);color:var(--text)} .gc .chip b{font:400 .8rem var(--pixel);color:var(--amber);letter-spacing:.06em}
+  .gc .pill{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .55rem;border-radius:99px;background:#070b1ce6;border:1px solid var(--edge);font:400 .6rem/1 var(--pixel);letter-spacing:.08em;text-transform:uppercase;color:var(--text)} .gc .pill i{width:.5rem;height:.5rem;border-radius:2px} .gc .pill em{font-style:normal;color:#8fa2c2}
+  .gc .pill.you{border-color:var(--amber);color:var(--amber)}
+  .gc .prompt{display:inline-flex;align-items:center;gap:.7rem;min-height:2.9rem;padding:0 1.1rem 0 .55rem;border:1px solid var(--amber);border-radius:.7rem;background:#1b1405;color:#fff;font:600 .9rem var(--sans);box-shadow:0 0 0 3px #fbbf2426} .gc .prompt kbd{display:grid;place-items:center;min-width:1.9rem;height:1.9rem;border-radius:.4rem;background:var(--amber);color:#1b1405;font:700 .9rem var(--pixel);box-shadow:0 2px 0 #a8560c}
+  .gc .dlg{position:relative;width:100%;padding:1.1rem 1.2rem;background:linear-gradient(145deg,#7eafd422,transparent 50%),var(--glass);border:1px solid var(--edge);border-top:3px solid var(--acc);border-radius:.9rem}
+  .gc .dlg .eb{font:700 .64rem var(--pixel);letter-spacing:.16em;text-transform:uppercase;color:var(--acc-l)} .gc .dlg h5{font:700 1.35rem var(--sans);letter-spacing:-.03em;text-transform:none;margin:.4rem 0 .4rem} .gc .dlg p{font-size:.86rem;color:#a9b9d4;margin:0}
+  .gc .btn{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.1rem;border-radius:.6rem;border:1px solid var(--amber);background:var(--amber);color:#1b1405;font:600 .86rem var(--sans);margin-top:.8rem}
+  .gc .toast{padding:.5rem .9rem;border-radius:.6rem;background:#0b2a1f;border:1px solid #34d399;color:#b4f4d6;font:700 .7rem var(--pixel);letter-spacing:.1em;text-transform:uppercase}
+  .shots{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.55fr);gap:1rem;align-items:start} .shots figure{margin:0;border:1px solid var(--line2);border-radius:1rem;overflow:hidden;background:var(--carbon)} .shots img{display:block;width:100%;height:auto} .shots figcaption{padding:.6rem .9rem;font:500 .66rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+  footer.end{background:var(--void);color:var(--text3);padding-block:1.6rem;font:500 .72rem var(--mono)} footer.end .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  @media (max-width:900px){.ba,.crit,.two,.three,.stage-demo,.shots{grid-template-columns:1fr}.pr{grid-template-columns:repeat(2,minmax(0,1fr))}.r6,.r5{grid-template-columns:repeat(3,minmax(0,1fr))}.r4,.decks{grid-template-columns:repeat(2,minmax(0,1fr))}table{display:block;overflow-x:auto}}
+  @media (max-width:560px){.sh{grid-template-columns:1fr}.sh .d{grid-column:1}.sh .n{grid-row:auto}.mh span:last-child{display:none}.r6,.r5,.r4,.decks,.pr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <div class="mh"><span><b>Brand Board</b> · /rocket-puncher · Game visual system</span><span>Christine Mosqueda / Rocket Puncher</span></div>
+  <p class="k" style="color:var(--cyan)">Same 2D pixel flight deck. Stylized.</p>
+  <h1>Keep the ship. Give it <span>an art direction.</span></h1>
+  <p class="lede">The explorer already has the right bones: an isometric station, decks, consoles for each portfolio section, a crew. What it lacks is a visual system. This board defines one (colour ramps, outlines, deck colour-coding, a real pilot, a UI kit) and the prototype shows it playing.</p>
+  <div class="ba">
+    <figure><img src="current-game.png" alt="The current game: a slate-blue isometric room with many overlapping crew name labels."><figcaption><b>Before</b>Live game, Central Deck</figcaption></figure>
+    <figure><img src="game-after-central.png" alt="The restyled flight deck: richer blues and violets, glowing amber consoles with floating beacons, a blue pilot with an amber marker, small crew."><figcaption><b>After</b>Prototype, Central Deck</figcaption></figure>
+  </div>
+  <p style="margin-top:1.4rem;color:var(--text2)">Play it: <a href="game-prototype.html" style="color:var(--amber)">design/game-prototype.html</a>. WASD or arrows, click or tap to walk, <span class="mono">E</span> near a glowing console, <span class="mono">M</span> for the ship map. Nothing in <span class="mono">src/</span> has been changed.</p>
+</div></header>
+
+<!-- 01 critique -->
+<section class="sec" aria-labelledby="s1"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">01</span><p class="k">Honest read of today</p><h2 id="s1">What is holding the current look <span style="color:var(--inkc)">back</span></h2><p class="d">From screenshots of the live game at 1440×900. The structure is good; the surface is where it loses people.</p></header>
+  <ul class="crit">
+    <li><span>1</span><div><b>One hue, little contrast</b>Floors, walls and consoles are all slate-blue steel at similar brightness, so the eye has nothing to land on.</div></li>
+    <li><span>2</span><div><b>Interactive things do not pop</b>The consoles you are meant to use look like background furniture. Nothing says “this is clickable” until you are on top of it.</div></li>
+    <li><span>3</span><div><b>Name tags are the loudest element</b>21 crew labels in large pixel type overlap each other and the pilot. The room reads as a pile of captions.</div></li>
+    <li><span>4</span><div><b>The pilot is not distinct</b>Pilot and crew are near-identical small white astronauts. The player is found by reading a tag.</div></li>
+    <li><span>5</span><div><b>Space is a grey backdrop</b>A grey moon that reads as a Death Star, a small blue planet, flat black. It does not carry the site’s violet-and-ice identity.</div></li>
+    <li><span>6</span><div><b>No light, no depth cues</b>No glow from screens or strips, no soft contact shadows, no outlines. Repeating wall panels, few props, so every deck looks the same.</div></li>
+  </ul>
+  <div class="panel m keep"><h3>What stays exactly as it is</h3><ul>
+    <li><b>2D isometric pixel art.</b> Same camera, same 2:1 tile, same canvas approach.</li>
+    <li><b>The four decks</b> (00 Exhibition Hall, 01 Hydro Bio-Dome, 02 Central, 03 Research &amp; Bridge), the eight logs, the HUD vocabulary (Logs, Crew, Ship map, full screen), Silkscreen for HUD type.</li>
+    <li><b>Dark-only.</b> The game route forces dark today; that stays.</li>
+  </ul></div>
+</div></section>
+
+<!-- 02 principles -->
+<section class="sec dark" aria-labelledby="s2"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">02</span><p class="k">Direction</p><h2 id="s2">Five rules that make it <span style="color:var(--ice)">stylized</span></h2><p class="d">Each one is cheap to draw, and each is visible in the prototype.</p></header>
+  <ul class="pr">
+    <li><b>1 Shift the hue</b><p>Shadows lean indigo, highlights lean ice. No neutral greys anywhere. Pixel art looks “designed” when ramps change hue, not just brightness.</p></li>
+    <li><b>2 Ink outline</b><p>A 1-pixel near-black indigo silhouette on every prop, character and the room itself. Generated by a function, so it is free to keep consistent.</p></li>
+    <li><b>3 One colour per deck</b><p>Light strip, floor rim, deck-number plate, HUD bar and landing pad all take the deck’s accent: blue, cyan, emerald, indigo.</p></li>
+    <li><b>4 Glow means “use me”</b><p>Amber is reserved for things you can interact with: screens, a bobbing beacon, a pulsing floor ring. It turns green once read.</p></li>
+    <li><b>5 Quiet crew</b><p>Crew wear distinct suit colours and keep a small name pill that appears only when you are near or hover. The player is the only one with amber.</p></li>
+  </ul>
+</div></section>
+
+<!-- 03 palette -->
+<section class="sec dark" style="border-top:1px solid var(--line)" aria-labelledby="s3"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">03</span><p class="k">Palette</p><h2 id="s3">Ramps, <span style="color:var(--ice)">not swatches</span></h2><p class="d">Drawn live from <span class="mono">game-kit.js</span>. Replaces the single steel ramp in <span class="mono">palette.ts</span>.</p></header>
+  <div class="two">
+    <div class="rb"><h4>Hull (walls, props, slab)</h4><div class="ramp" id="rHull"></div><div class="cap"><span>ink-adjacent</span><span>highlight</span></div><p>Six steps. Lit faces use steps 3–5, shadow faces 0–2. Outline is a separate near-black, <code>#070A1D</code>.</p></div>
+    <div class="rb"><h4>Floor, lane, seams</h4><div class="ramp" id="rFloor"></div><div class="cap"><span>floor ×2</span><span>lane ×2 · seam</span></div><p>Two-tone checker, a slightly brighter central lane, darker seams. Dithered contact shadows reuse the seam colour.</p></div>
+    <div class="rb"><h4>Space &amp; planet</h4><div class="ramp" id="rSpace"></div><div class="ramp" id="rPlanet" style="margin-top:.5rem"></div><div class="ramp" id="rRing" style="margin-top:.5rem"></div><p>Violet planet with cyan rings against deep indigo. Gives the scene a warm/cool split the all-blue version lacks. Background is ordered-dithered, not a smooth gradient.</p></div>
+    <div class="rb"><h4>Interactive amber</h4><div class="ramp" id="rAmber"></div><div class="cap"><span>dark</span><span>core · glint</span></div><p>Only for what you can use, plus the pilot. Never used as decoration. Same amber as the site’s single call-to-action.</p></div>
+  </div>
+  <p class="k" style="margin:2rem 0 .2rem">Deck accents (each: dark · base · light)</p>
+  <div class="decks" id="decks"></div>
+</div></section>
+
+<!-- 04 sprites -->
+<section class="sec dark" style="border-top:1px solid var(--line)" aria-labelledby="s4"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">04</span><p class="k">Sprite kit</p><h2 id="s4">Pilot, crew <span style="color:var(--ice)">and props</span></h2><p class="d">Every sprite below is drawn by code at runtime from short text grids and a palette. No image files, so a recolour is a one-line change.</p></header>
+  <p class="k" style="margin-bottom:.8rem">Pilot · 12 × 17 px, two views, walk cycle</p>
+  <div class="sheet"><div class="row r6" id="sPilot"></div></div>
+  <p class="k" style="margin:1.8rem 0 .8rem">Crew · same body, palette-swapped suits</p>
+  <div class="sheet"><div class="row r5" id="sCrew"></div></div>
+  <p class="k" style="margin:1.8rem 0 .8rem">Props · one accent per deck (shown: Central)</p>
+  <div class="sheet"><div class="row r4" id="sProps"></div></div>
+  <p class="k" style="margin:1.8rem 0 .8rem">Markers</p>
+  <div class="sheet"><div class="row r4" id="sMarks"></div></div>
+  <div class="two" style="margin-top:1.5rem">
+    <div class="panel"><h3>How a prop is built</h3><ul>
+      <li><b>One function, <code>box(w, d, h, faces)</code>.</b> Paints the two visible sides and the top per pixel, so each face gets its own pattern (screen, hazard stripe, window).</li>
+      <li><b>Lighting is fixed.</b> Light comes from upper left: faces toward +y are lit, faces toward +x are in shadow. Walls follow the same rule.</li>
+      <li><b>Outline pass.</b> After painting, any empty pixel touching a painted one becomes ink. Same function outlines the room and the astronauts.</li>
+    </ul></div>
+    <div class="panel"><h3>Why the pilot reads at a glance</h3><ul>
+      <li><b>Only amber on the map</b> besides consoles: pack, belt, chest rocket, antenna light.</li>
+      <li><b>Cobalt suit</b> against crew’s teal, rose, violet and lime.</li>
+      <li><b>“You” marker</b> bobs above the head, with a matching pill. Crew never get one.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- 05 hud kit -->
+<section class="sec dark" style="border-top:1px solid var(--line)" aria-labelledby="s5"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">05</span><p class="k">HUD &amp; UI kit</p><h2 id="s5">Glass panels, <span style="color:var(--ice)">pixel labels</span></h2><p class="d">Same glass, edge and corner-bracket language as the site’s top bar and cards, so the game feels like part of the portfolio. Pixel type is for labels and numbers only; sentences stay in Schibsted Grotesk.</p></header>
+  <div class="stage-demo">
+    <div class="gc">
+      <p class="k">Deck panel · per-deck accent bar and number chip</p>
+      <div class="panel2"><span class="num">02</span><div><h5>Central Deck</h5><small>Follow the hallways to discover the ship’s rooms and terminals.</small></div></div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap"><span class="chip">Logs <b>3/8</b></span><span class="chip">Crew <b>5</b></span><span class="chip">Ship map</span></div>
+      <p class="k">Name pills · only when near or hovered</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap"><span class="pill you"><i style="background:#fbbf24"></i>You</span><span class="pill"><i style="background:#14b8a6"></i>Juno <em>Navigator</em></span><span class="pill"><i style="background:#f472b6"></i>Pip <em>Engineer</em></span></div>
+      <p class="k">Interaction prompt · toast</p>
+      <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:center"><span class="prompt"><kbd>E</kbd>Read log · About</span><span class="toast">Log 3 of 8 recorded</span></div>
+    </div>
+    <div class="gc" style="--acc:#34d399;--acc-d:#065f46;--acc-l:#b4f4d6">
+      <p class="k">Dialog · “mission log”</p>
+      <div class="dlg"><p class="eb">Log 05 / Experience</p><h5>Product Systems Analyst</h5><p>AdaptiveHub, Jul 2026 to present: AI automation and documentation.</p><span class="btn">Got it</span></div>
+      <p class="k" style="margin-top:.4rem">Contrast of every HUD text pair</p>
+      <table style="font-size:.78rem"><tbody>
+        <tr><td>Title on panel</td><td class="n ok">16.3 : 1</td></tr><tr><td>Hint, dialog body</td><td class="n ok">9.1 : 1</td></tr><tr><td>Chip count (amber)</td><td class="n ok">11.2 : 1</td></tr>
+        <tr><td>Deck number, 4 decks</td><td class="n ok">5.9–7.0 : 1</td></tr><tr><td>Pill role / name</td><td class="n ok">7.6 / 17.7 : 1</td></tr><tr><td>Prompt, button</td><td class="n ok">10.9–18.3 : 1</td></tr><tr><td>Help line on space</td><td class="n ok">7.1 : 1</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:1.2rem"><h3>Rules</h3><ul>
+    <li><b>Name tags move to the DOM</b> at 10 px Silkscreen: crisp at any zoom, and a screen reader or browser find can reach them. Today they are drawn into the canvas at large pixel scale.</li>
+    <li><b>Touch targets are 44 px</b> (chips, prompt, popover rows, close button).</li>
+    <li><b>The Logs chip is also a list</b> of all eight logs, so the content is reachable without steering a character: keyboard users, screen-reader users and anyone on a small phone.</li>
+  </ul></div>
+</div></section>
+
+<!-- 06 decks in play -->
+<section class="sec dark" style="border-top:1px solid var(--line)" aria-labelledby="s6"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">06</span><p class="k">In play</p><h2 id="s6">Same room, <span style="color:var(--ice)">four moods</span></h2><p class="d">Each deck changes the accent and the props; the architecture is shared, which is what keeps this cheap to build.</p></header>
+  <div class="shots">
+    <figure><img src="game-after-bio.png" alt="Hydro Bio-Dome: emerald accents, an aquarium tank, plants and two glowing consoles."><figcaption>Deck 01 · Hydro Bio-Dome · emerald, tank + plants</figcaption></figure>
+    <figure><img src="game-after-central.png" alt="Central Deck with a log prompt."><figcaption>Deck 02 · Central · blue, lockers + crates</figcaption></figure>
+    <figure><img src="game-after-phone.png" alt="The same deck on a phone, camera following the pilot."><figcaption>Phone · camera follows</figcaption></figure>
+  </div>
+  <p class="note" style="margin-top:1.2rem"><b>Prototype limits, stated plainly.</b> Each deck is one 10×8 room here; the live game has hallways between rooms and 21 crew. Click-to-walk is a straight line that slides along props; production should keep the existing <span class="mono">findRoute</span> pathfinding. The crew names are fictional callsigns for the demo, not your GitHub contributors.</p>
+</div></section>
+
+<!-- 07 motion + perf -->
+<section class="sec" aria-labelledby="s7"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">07</span><p class="k">Motion &amp; performance</p><h2 id="s7">Prettier, and <span style="color:var(--inkc)">still cheap</span></h2><p class="d">Measured in Chrome, 6 seconds per run with the pilot walking, GPU off so numbers are conservative.</p></header>
+  <table>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">Main thread busy</th><th scope="col">Draw / frame</th><th scope="col">fps</th></tr></thead>
+    <tbody>
+      <tr><td>Desktop 1440×900 (canvas 360×225)</td><td class="n">5.6%</td><td class="n">0.34 ms (max 2.2)</td><td class="n">30</td></tr>
+      <tr><td>Desktop, CPU slowed 4×</td><td class="n">27%</td><td class="n">1.5 ms (max 12)</td><td class="n">30</td></tr>
+      <tr><td>Desktop, CPU slowed 6×</td><td class="n">46%</td><td class="n">2.6 ms (max 18)</td><td class="n">30</td></tr>
+      <tr><td>Phone 390×844 (canvas 195×422)</td><td class="n">5.8%</td><td class="n">0.36 ms</td><td class="n">30</td></tr>
+      <tr><td>Phone, CPU slowed 4×</td><td class="n">27%</td><td class="n">1.5 ms</td><td class="n">30</td></tr>
+    </tbody>
+  </table>
+  <div class="two" style="margin-top:1.2rem">
+    <div class="panel"><h3>Why it stays cheap</h3><ul>
+      <li><b>Room is baked once</b> (floor, walls, slab, shadows, lights) into one image. Per frame the room is a single <code>drawImage</code>.</li>
+      <li><b>Fixed small canvas</b> (about 360×225 logical px, integer-scaled). A bigger screen costs nothing extra.</li>
+      <li><b>Sprites pre-rendered</b> (30 character frames, props, beacons). A frame is about 20 image copies plus a few rectangles.</li>
+      <li><b>30 fps cap</b> and a pause when the tab is hidden. Pills are 6 DOM nodes moved by <code>transform</code>.</li>
+    </ul></div>
+    <div class="panel x"><h3>What costs something</h3><ul>
+      <li><b>One-time bake</b> on first load, resize and deck change: measured as a 183 ms task with the CPU slowed 4× (a deck change measured 368 ms at 4×, which includes rebuilding the crew). The deck change hides it behind a 170 ms fade. Debounce the resize.</li>
+      <li><b>A log read</b> rebuilds the prop sprites only (to turn the console green), not the room. Production could repaint just that one console.</li>
+      <li><b>Scanlines + vignette</b> are two plain CSS overlays; no blur or backdrop filter touches the canvas.</li>
+    </ul></div>
+  </div>
+  <p class="k" style="margin:2rem 0 .8rem">Motion spec</p>
+  <table>
+    <thead><tr><th scope="col">Element</th><th scope="col">Behaviour</th><th scope="col">Reduced motion</th></tr></thead>
+    <tbody>
+      <tr><td>Pilot / crew</td><td>2-frame walk at about 9 steps/s, 1 px body bob on alternate steps, flip for left</td><td>Unchanged (it is the user’s own movement)</td></tr>
+      <tr><td>Beacon, floor ring</td><td>Beacon bobs ±2 px; ring flashes at 1.5 Hz while a log is unread</td><td>Static beacon, ring always on</td></tr>
+      <tr><td>Console screens, tank</td><td>2-frame text scroll / bubbles at 2 Hz</td><td>Frame 1 only</td></tr>
+      <tr><td>Stars</td><td>3 parallax layers, rare 1-frame twinkle</td><td>Static</td></tr>
+      <tr><td>Deck change</td><td>170 ms stepped fade to void and back</td><td>Instant</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<!-- 08 a11y -->
+<section class="sec" style="background:#e6edf6" aria-labelledby="s8"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">08</span><p class="k">Access</p><h2 id="s8">Playable <span style="color:var(--inkc)">and readable</span></h2></header>
+  <div class="two">
+    <div class="panel"><h3>Built into the prototype</h3><ul>
+      <li><b>Keyboard:</b> WASD or arrows move, <span class="mono">E</span> reads, <span class="mono">M</span> opens the map, <span class="mono">Esc</span> closes. Arrows are only captured when focus is not in a popover.</li>
+      <li><b>Dialog:</b> real <code>role="dialog"</code>, focus moves to “Got it”, <span class="mono">Esc</span> closes, focus returns to the game.</li>
+      <li><b>Content without the game:</b> the Logs list. Every log is a button with its deck colour and a read state.</li>
+      <li><b>Touch:</b> tap to walk, tap a glowing console to go to it, tap the prompt to read.</li>
+      <li><b>Camera follows the pilot</b> when the room is wider than the screen (phones).</li>
+    </ul></div>
+    <div class="panel x"><h3>Still to do in production</h3><ul>
+      <li>Announce deck and log changes to screen readers (<code>aria-live</code>); the prototype only announces the toast.</li>
+      <li>Colour alone should not be the only unread marker: the beacon shape changes to a check mark, which is already in the prototype; add text in the Logs list (done: “read”).</li>
+      <li>Optional: a “Calm” setting that turns off stars, beacon bob and scanlines in one switch.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- 09 rollout -->
+<section class="sec" aria-labelledby="s9"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">09</span><p class="k">If you like it</p><h2 id="s9">Rollout map <span style="color:var(--inkc)">for <span class="mono" style="font-size:.8em">src/game</span></span></h2><p class="d">Nothing has been edited. This is how the kit maps onto your files.</p></header>
+  <table>
+    <thead><tr><th scope="col">Change</th><th scope="col">Where</th><th scope="col">Effort</th></tr></thead>
+    <tbody>
+      <tr><td>Replace the steel ramp with hue-shifted hull, floor, space and deck-accent ramps</td><td><code>palette.ts</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Add the 1 px outline pass and the lit/shadow face rule to room painting; glow strip, number plate, window, dithered contact shadows</td><td><code>room.ts</code></td><td><span class="eff m">Medium</span></td></tr>
+      <tr><td>New pilot and crew sprites (text grids, palette swaps, walk frames); new prop sprites</td><td><code>sprites.ts</code></td><td><span class="eff m">Medium</span></td></tr>
+      <tr><td>Deck accent drives light strip, rim, pad, HUD bar; beacons and floor rings on consoles; read state</td><td><code>flightDeck.ts</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Name pills in the DOM, shown near or on hover; decide whether to show real GitHub handles</td><td><code>crew.ts</code>, <code>RocketPuncher.tsx</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Panels, chips, prompt, dialog, Logs list, toast</td><td><code>RocketPuncher.css</code>, <code>CrewDialog.css</code>, <code>RocketStation.css</code></td><td><span class="eff m">Medium</span></td></tr>
+      <tr><td>Space backdrop: ordered-dither gradient, violet planet and moon, parallax stars; bake once per size</td><td><code>room.ts</code> (backdrop)</td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Hallways, room-to-room layout and pathfinding stay as they are; the new painting applies to every room</td><td><code>flightDeck.ts</code> (<code>findRoute</code> unchanged)</td><td><span class="eff s">Small</span></td></tr>
+    </tbody>
+  </table>
+  <div class="panel m" style="margin-top:1.2rem"><h3>Decisions for you</h3><ul>
+    <li><b>Crew identity:</b> keep the real GitHub handles (now quiet, shown near/hover) or use fictional callsigns. Showing real people’s handles is your call; I used callsigns in the demo so nothing is implied.</li>
+    <li><b>Pilot suit:</b> cobalt with amber (prototype), or your avatar’s own colours if you want the player to match <span class="mono">rocket-puncher-avatar.svg</span>.</li>
+    <li><b>Planet colour:</b> violet is a new hue for the site. It makes the scene pop and pairs with the ice-blue, but it is a deliberate departure; blue-only is the conservative option.</li>
+    <li><b>Scope:</b> do the palette, outline and pilot first (Small to Medium, biggest visible change), then props and UI.</li>
+  </ul></div>
+</div></section>
+
+<footer class="end"><div class="wrap"><span>Brand Board · Game visual system v1</span><span>Companions: design/game-prototype.html · design/game-kit.js</span></div></footer>
+
+<script src="game-kit.js"></script>
+<script>
+(() => {
+  const K = GameKit, P = K.PAL, $ = id => document.getElementById(id);
+  const ramp = (id, cols) => { $(id).innerHTML = cols.map(c => `<i style="background:${c}" title="${c}"></i>`).join(''); };
+  ramp('rHull', P.hull); ramp('rFloor', [...P.floor, ...P.lane, P.seam]); ramp('rSpace', P.space); ramp('rPlanet', P.planet); ramp('rRing', P.ring.concat(P.moon)); ramp('rAmber', P.amber);
+  $('decks').innerHTML = Object.values(P.decks).map(d => `<div class="dk"><div class="bar" style="background:${d.c[1]}"></div><div class="in"><div class="no" style="color:${d.c[2]}">${d.n}</div><h4>${d.name}</h4><div class="ramp" style="margin-top:.6rem">${d.c.map(c => `<i style="background:${c};height:1.6rem"></i>`).join('')}</div><p>${d.c.join(' · ')}</p></div></div>`).join('');
+
+  const show = (parent, src, scale, label, sub, ax) => {
+    const cell = document.createElement('div'); cell.className = 'cell';
+    const c = document.createElement('canvas'), w = src.width, h = src.height; c.width = w * scale; c.height = h * scale;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0, w * scale, h * scale);
+    cell.appendChild(c); cell.insertAdjacentHTML('beforeend', `<b>${label}</b><span>${sub}</span>`); $(parent).appendChild(cell);
+  };
+  const pilot = K.crewSet('pilot');
+  [['front', 'idle', 'Front · idle', 'faces down-right'], ['front', 'a', 'Front · step A', ''], ['front', 'b', 'Front · step B', ''], ['back', 'idle', 'Back · idle', 'faces up-right'], ['back', 'a', 'Back · step A', ''], ['back', 'b', 'Back · step B', '']].forEach(([v, f, l, s]) => show('sPilot', pilot[v][f].c, 8, l, s));
+  [['teal', 'Juno · Navigator'], ['rose', 'Pip · Engineer'], ['lime', 'Moss · Botanist'], ['violet', 'Kes · Medic'], ['teal', 'Orbit · Cadet']].forEach(([s, l]) => show('sCrew', K.crewSet(s).front.idle.c, 8, l, 'callsign for demo'));
+  const A = P.decks.central.c;
+  const props = [[K.makeConsole(A, true, 'x', 0), 'Console · unread', 'amber screen, beacon'], [K.makeConsole(A, false, 'x', 1), 'Console · read', 'deck-accent screen'], [K.makeLocker(A, 'y'), 'Locker', 'accent light strip'], [K.makeCrate(A, 1, 1, 14), 'Crate', 'hazard band'],
+    [K.makeBench(A), 'Bench', 'accent cushion'], [K.makeTank(P.decks.bio.c, 0), 'Aquarium', 'bio deck, interactive'], [K.makeEasel(['#818cf8', '#f472b6', '#fbbf24', '#38bdf8']), 'Easel', 'gallery deck'], [K.makePlant(P.decks.bio.c), 'Plant pod', 'bio deck']];
+  props.forEach(([s, l, sub]) => show('sProps', s.c, 3, l, sub));
+  const mk = (rows, map) => { const c = K.mk(rows[0].length + 2, rows.length + 2), x = c.getContext('2d'); rows.forEach((r, y) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === ' ') continue; x.fillStyle = map[ch]; x.fillRect(i + 1, y + 1, 1, 1); } }); return K.outline(c, P.ink); };
+  const dia = ['     a     ', '    aea    ', '   aeeea   ', '  aeeweea  ', ' aeeewwwea ', '  aeeweea  ', '   aeeea   ', '    aea    ', '     a     '];
+  show('sMarks', mk(dia, { a: '#b45309', e: '#fbbf24', w: '#fffbea' }), 6, 'Beacon · unread', 'bobs ±2 px');
+  show('sMarks', mk(dia, { a: '#047857', e: '#34d399', w: '#fffbea' }), 6, 'Beacon · read', 'same shape, green');
+  show('sMarks', mk(['aaaaaaa', ' aaaaa ', '  aaa  ', '   a   '].map(r => r.replace(/a/g, 'e')), { e: '#fbbf24' }), 8, 'You marker', 'with “You” pill');
+  const ring = K.mk(31, 15), rx = ring.getContext('2d'); rx.fillStyle = '#fbbf24'; for (let a = 0; a < 6.28; a += .42) rx.fillRect(Math.round(15 + Math.cos(a) * 13), Math.round(7 + Math.sin(a) * 6), 2, 1);
+  show('sMarks', ring, 5, 'Floor ring', 'pulses while unread');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Puncher | Brand Board: Feature Banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--void:#03060c;--carbon:#070d18;--elev:#0b1424;--line:rgba(148,163,184,.16);--line2:rgba(148,163,184,.28);--text:#eef4fc;--text2:#9fb0c7;--text3:#8a9bb3;
+    --cobalt:#3b82f6;--ice:#60a5fa;--cyan:#38bdf8;--amber:#fbbf24;--live:#34d399;
+    --paper:#eef3f9;--card:#fff;--ink:#0f172a;--ink2:#475569;--ink3:#556377;--inkc:#1d4ed8;--rule:rgba(15,23,42,.14);
+    --sans:"Schibsted Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--pixel:"Silkscreen",monospace;--wrap:min(1120px,calc(100% - 2.5rem))}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+  h1,h2,h3,h4,p{margin:0} ul,ol{margin:0;padding:0;list-style:none} a{color:var(--inkc)} :focus-visible{outline:2px solid var(--inkc);outline-offset:3px}
+  .wrap{width:var(--wrap);margin-inline:auto} .mono{font-family:var(--mono)}
+  .k{font:600 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--inkc)} .dark .k{color:var(--cyan)}
+  .sec{padding-block:clamp(3rem,6vw,5rem);border-top:1px solid var(--rule)} .sec.dark{background:var(--void);color:var(--text);border-top:0}
+  .sh{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1.3rem;align-items:end;margin-bottom:2rem}
+  .sh .n{grid-row:span 2;font:400 clamp(3rem,7vw,4.6rem)/.8 var(--pixel);color:transparent;-webkit-text-stroke:1px rgba(29,78,216,.5)} .dark .sh .n{-webkit-text-stroke-color:var(--line2)}
+  .sh h2{font-size:clamp(1.7rem,3.2vw,2.5rem);font-weight:700;letter-spacing:-.035em;line-height:1.08}
+  .sh .d{grid-column:2;color:var(--ink2);max-width:66ch;margin-top:.5rem} .dark .sh .d{color:var(--text2)}
+  .pix{font-family:var(--pixel);letter-spacing:.08em;text-transform:uppercase}
+
+  .hero{background:var(--void);color:var(--text);padding-block:clamp(2.5rem,6vw,4.5rem);position:relative;overflow:clip;background-image:linear-gradient(to right,rgba(56,189,248,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.045) 1px,transparent 1px);background-size:36px 36px}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 46rem 28rem at 88% 0,rgba(59,130,246,.25),transparent 60%)}
+  .hero .wrap{position:relative}
+  .mh{display:flex;justify-content:space-between;gap:1rem;padding-block:.8rem;border-block:1px solid var(--line);font:500 .68rem/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:2.4rem} .mh b{color:var(--text)}
+  .hero h1{font-size:clamp(2.6rem,6vw,4.7rem);font-weight:700;letter-spacing:-.05em;line-height:.98;margin-block:1rem 1.2rem;max-width:16ch}
+  .hero h1 span{color:var(--ice)} .hero .lede{color:var(--text2);max-width:56ch;font-size:1.08rem}
+  .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:2.4rem}
+  .ans{padding:1.2rem 1.3rem;border:1px solid var(--line2);border-radius:1rem;background:rgba(11,20,36,.7)}
+  .ans b{display:block;font:400 .72rem var(--pixel);letter-spacing:.1em;color:var(--amber);text-transform:uppercase;margin-bottom:.5rem} .ans p{font-size:.92rem;color:var(--text2)} .ans p strong{color:var(--text)}
+
+  /* anatomy */
+  .anat{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:2rem;align-items:start}
+  .mock{position:relative;aspect-ratio:16/10.5;border-radius:1rem;overflow:hidden;border:1px solid #1c2a44;background:radial-gradient(ellipse at 78% 28%,#234876,transparent 55%),linear-gradient(108deg,#070e20,#0d1d38 80%,#142749);box-shadow:0 30px 60px -30px rgba(3,6,12,.8)}
+  .mock>div{position:absolute}
+  .m-hud{left:4%;right:4%;top:4%;height:7%;border:1.5px dashed var(--cyan);border-radius:3px}
+  .m-field{left:4%;right:4%;top:15%;height:30%;border:1.5px dashed #818cf8;border-radius:3px;background:rgba(129,140,248,.08)}
+  .m-planet{right:7%;top:12%;width:24%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#78a5cb,#366798 55%,#19345e)}
+  .m-copy{left:22%;right:22%;top:52%;height:36%;border:1.5px dashed var(--amber);border-radius:3px;background:rgba(251,191,36,.06)}
+  .m-fade{left:0;right:0;bottom:0;height:14%;background:linear-gradient(transparent,var(--void))}
+  .m-cue{right:4%;bottom:4%;width:12%;height:6%;border:1.5px dashed var(--text3);border-radius:3px}
+  .pin{position:absolute;display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--amber);color:var(--void);font:700 .78rem var(--mono);box-shadow:0 0 0 3px rgba(3,6,12,.6)}
+  .callouts li{display:grid;grid-template-columns:1.7rem 1fr;gap:.8rem;padding:.75rem 0;border-bottom:1px solid var(--rule);font-size:.9rem;color:var(--ink2)} .callouts li:last-child{border:0}
+  .callouts b{color:var(--ink);display:block} .callouts .pin{position:static;width:1.5rem;height:1.5rem;font-size:.72rem;box-shadow:none}
+
+  /* kept-from-site */
+  .kept{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+  .ftr{position:relative;overflow:hidden;border-radius:1rem;min-height:15rem;padding:1.6rem 1.6rem 4.6rem;border:1px solid var(--rule)}
+  .ftr.d{background:radial-gradient(ellipse at 82% 26%,#193965,transparent 55%),linear-gradient(150deg,#070e20 38%,#0b1932);border-color:#315985;color:#eef5ff}
+  .ftr.l{background:radial-gradient(ellipse at 82% 26%,#cadff2,transparent 60%),linear-gradient(150deg,#eaf1f9 30%,#dce9f6);border-color:#bfcee1;color:#152d4b}
+  .ftr::after{content:"";position:absolute;inset:0;pointer-events:none}
+  .ftr.d::after{background:linear-gradient(90deg,#070e20d9,#070e2066 45%,transparent 75%)} .ftr.l::after{background:linear-gradient(90deg,#eef3f9b3,#eef3f936 55%,transparent 78%)}
+  .ftr>*{position:relative;z-index:1} .ftr h4{font-size:1.9rem;font-weight:700;letter-spacing:-.045em;line-height:1.1}
+  .ftr .go{display:inline-block;margin-top:.8rem;padding:.6rem 1rem;border-radius:.6rem;background:var(--amber);color:#03060c;font-weight:600;font-size:.84rem} .ftr.l .go{background:#f59e0b}
+  .ftr .ln{display:flex;gap:1rem;margin-top:.7rem;font-size:.86rem} .ftr.d .ln{color:#d6e5ff} .ftr.l .ln{color:#254567}
+  .ftr .pl{position:absolute;right:9%;top:16%;width:26%;aspect-ratio:1;border-radius:50%;z-index:0} .ftr.d .pl{background:radial-gradient(circle at 35% 30%,#78a5cb,#366798 55%,#19345e)} .ftr.l .pl{background:radial-gradient(circle at 35% 30%,#e8f3fc,#bfd8ef 55%,#8ba9ce)}
+  .ftr .wm{position:absolute;right:4%;bottom:5%;z-index:0;font:700 clamp(1.1rem,3.2vw,2.2rem)/1 var(--pixel);white-space:nowrap} .ftr.d .wm{color:#84b0f54a} .ftr.l .wm{color:#315f9738}
+  .ftr small{position:absolute;left:1.2rem;bottom:.8rem;z-index:2;font:500 .66rem var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  .tgl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+  .scene{position:relative;height:9.5rem;border-radius:.8rem;overflow:hidden;padding:1rem 1.1rem;border:1px solid var(--rule)}
+  .scene.d{background:linear-gradient(108deg,#070e20,#0d1d38 80%,#142749);color:#eef4fc} .scene.l{background:linear-gradient(110deg,#e4eef8,#d8e7f5 82%,#d0e1f2);color:#0f172a}
+  .scene b{display:block;font:700 1.5rem/1.05 var(--sans);letter-spacing:-.05em} .scene i{display:block;font-style:normal;font-weight:600;margin-top:.25rem} .scene.d i{color:#60a5fa} .scene.l i{color:#1d4ed8}
+  .scene p{margin-top:.3rem;font-size:.78rem;max-width:60%} .scene.d p{color:#c3d0e2} .scene.l p{color:#334155}
+  .scene .hs{position:absolute;right:1rem;top:.8rem;font:400 .64rem var(--pixel);letter-spacing:.1em} .scene.d .hs{color:#fbbf24} .scene.l .hs{color:#92400e}
+  .scene .pp{position:absolute;right:7%;bottom:12%;width:4.4rem;aspect-ratio:1;border-radius:50%} .scene.d .pp{background:radial-gradient(circle at 35% 30%,#78a5cb,#366798 55%,#19345e)} .scene.l .pp{background:radial-gradient(circle at 35% 30%,#e8f3fc,#bfd8ef 55%,#8ba9ce)}
+  .bar{display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem;border:1px solid rgba(111,158,204,.46);border-radius:1.3rem;background:#0b1627;color:#9fb0c7;font-size:.8rem;transition:none}
+  .bar.up{transform:translateY(-.4rem);opacity:.35;border-style:dashed}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin-top:1rem}
+  .steps div{padding:.9rem 1rem;border:1px solid var(--rule);border-radius:.9rem;background:var(--card)} .steps b{display:block;font:600 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--inkc);margin-bottom:.5rem} .steps p{font-size:.84rem;color:var(--ink2);margin-top:.5rem}
+  /* sprites */
+  .sprites{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem}
+  .spr{padding:1rem .8rem;border:1px solid var(--line2);border-radius:.9rem;background:var(--elev);text-align:center}
+  .spr .cv{display:grid;place-items:center;height:5.4rem} .spr canvas{image-rendering:pixelated;max-width:100%}
+  .spr b{display:block;margin-top:.6rem;font:600 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text)} .spr span{font-size:.78rem;color:var(--text3)}
+  .sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.7rem;margin-top:1.5rem}
+  .sw li{border:1px solid var(--line2);border-radius:.8rem;overflow:hidden;background:var(--elev)} .sw .c{height:3.4rem} .sw .t{padding:.6rem .7rem .7rem;font-size:.78rem;color:var(--text2)} .sw .t b{display:block;color:var(--text);font-size:.84rem} .sw code{font:500 .68rem var(--mono);color:var(--cyan)}
+  .rule3{margin-top:1.5rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem} .rule3 p{padding:.9rem 1rem;border-left:3px solid var(--amber);background:rgba(251,191,36,.06);font-size:.88rem;color:var(--text2)} .rule3 b{color:var(--text)}
+
+  /* type / contrast */
+  .tw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .tc{padding:1.4rem;border-radius:1rem;background:var(--card);border:1px solid var(--rule)} .tc .role{font:600 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--inkc);margin-bottom:.8rem} .tc p.s{color:var(--ink2);font-size:.88rem;margin-top:.7rem}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;background:var(--card);border:1px solid var(--rule);border-radius:1rem;overflow:hidden}
+  th,td{padding:.8rem 1.1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)} tr:last-child>*{border-bottom:0}
+  thead th{font:600 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);background:#f6f9fc}
+  td.n{font:600 .86rem var(--mono);white-space:nowrap}
+  .ok{color:#047857} .bad{color:#b91c1c} .mid{color:#92400e}
+  code{font:500 .78rem var(--mono);color:var(--inkc);background:rgba(29,78,216,.07);padding:.1rem .35rem;border-radius:3px}
+  .dark code{background:rgba(96,165,250,.12);color:var(--ice)}
+
+  /* responsive frames */
+  .frames{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.55fr);gap:1.4rem;align-items:end}
+  .fr{position:relative;border:1px solid var(--rule);border-radius:1rem;background:var(--card);padding:1rem}
+  .fr .scr{position:relative;border-radius:.6rem;overflow:hidden;background:var(--void);border:1px solid #1c2a44}
+  .fr .scr>i{position:absolute;display:block;border-radius:2px}
+  .fr h4{font:600 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--inkc);margin-bottom:.7rem}
+  .fr p{margin-top:.7rem;font-size:.84rem;color:var(--ink2)}
+
+  /* perf */
+  .big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1.5rem}
+  .big div{padding:1.2rem;border-radius:1rem;background:var(--elev);border:1px solid var(--line2)}
+  .big b{display:block;font:700 2.4rem/1 var(--sans);letter-spacing:-.04em;color:var(--text);font-variant-numeric:tabular-nums} .big b small{font-size:.45em;color:var(--text3);font-weight:500}
+  .big span{display:block;margin-top:.5rem;font:500 .68rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .panel{padding:1.4rem;border-radius:1rem;background:var(--card);border:1px solid var(--rule)}
+  .panel h3{font:600 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8rem;color:var(--inkc)}
+  .panel li{padding:.55rem 0 .55rem 1.5rem;position:relative;border-bottom:1px solid var(--rule);font-size:.9rem;color:var(--ink2)} .panel li:last-child{border:0}
+  .panel li::before{content:"+";position:absolute;left:0;font:700 1rem var(--mono);color:#047857} .panel.x li::before{content:"!";color:#92400e} .panel li b{color:var(--ink)}
+  .note{margin-top:1.2rem;padding:1rem 1.2rem;border:1px solid rgba(251,191,36,.45);border-radius:.8rem;background:rgba(251,191,36,.07);font-size:.9rem;color:var(--ink)} .note b{color:#92400e}
+  .dark .note{color:var(--text)} .dark .note b{color:var(--amber)}
+  .eff{font:600 .64rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.15rem .45rem;border-radius:3px;white-space:nowrap}
+  .eff.s{background:rgba(5,150,105,.12);color:#047857} .eff.m{background:rgba(180,83,9,.12);color:#92400e}
+  footer.end{background:var(--void);color:var(--text3);padding-block:1.6rem;font:500 .72rem var(--mono)} footer.end .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+  @media (max-width:900px){.kept,.tgl,.steps{grid-template-columns:1fr}.answers,.anat,.tw,.two,.frames,.rule3{grid-template-columns:1fr}.sprites,.sw{grid-template-columns:repeat(3,minmax(0,1fr))}.big{grid-template-columns:repeat(2,minmax(0,1fr))}table{display:block;overflow-x:auto}}
+  @media (max-width:560px){.sprites,.sw{grid-template-columns:repeat(2,minmax(0,1fr))}.sh{grid-template-columns:1fr}.sh .d{grid-column:1}.sh .n{grid-row:auto}.mh span:last-child{display:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="mh"><span><b>Brand Board</b> · Feature Banner · v3</span><span>Christine Mosqueda / Rocket Puncher</span></div>
+    <p class="k" style="color:var(--cyan)">Same article layout. New front door.</p>
+    <h1>Keep the journal. Add a <span>launch pad.</span></h1>
+    <p class="lede">A large retro space-shooter banner opens the page, then your existing editorial layout takes over unchanged. The banner is the pop; the column underneath stays the content. Light and dark mode, the hide-on-scroll top bar and the space footer with the “Rocket Puncher” watermark all stay.</p>
+    <div class="answers">
+      <div class="ans"><b>Will it hurt performance?</b><p><strong>No, if built this way.</strong> Measured: about 0.2 ms of script per frame and about 5% of one CPU thread on desktop, with the footer canvas included. Zero when scrolled away or under reduced motion.</p></div>
+      <div class="ans"><b>Will it hurt reading?</b><p><strong>Not if text stays in the page.</strong> The name, role and button are real HTML above a darkened scene. The headline remains the largest paint, so search and screen readers are unaffected.</p></div>
+      <div class="ans"><b>Does it fit your brand?</b><p><strong>It is the strip you already have, scaled up.</strong> Same planet, same palette, same sprite approach as <span class="mono">PixelSpace.tsx</span>, plus a ship, three enemies and a HUD.</p></div>
+    </div>
+  </div>
+</header>
+
+<!-- 01 anatomy -->
+<section class="sec" aria-labelledby="s1"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">01</span><p class="k">Anatomy</p><h2 id="s1">One banner, <span style="color:var(--inkc)">six parts</span></h2><p class="d">The play-field and the text never share space. That single rule is what keeps it both exciting and readable.</p></header>
+  <div class="anat">
+    <div class="mock" role="img" aria-label="Diagram of the banner: HUD at top, play-field below it, planet at right, text block at the bottom, fade into the page and a scroll and pause control at the corner.">
+      <div class="m-hud"></div><div class="m-field"></div><div class="m-planet"></div><div class="m-copy"></div><div class="m-fade"></div><div class="m-cue"></div>
+      <span class="pin" style="left:2%;top:4.5%">1</span><span class="pin" style="left:2%;top:25%">2</span><span class="pin" style="right:2%;top:8%">3</span><span class="pin" style="left:19%;top:60%">4</span><span class="pin" style="left:19%;top:44%;opacity:0"></span><span class="pin" style="left:48%;bottom:2%">5</span><span class="pin" style="right:2%;bottom:12%">6</span>
+    </div>
+    <ol class="callouts">
+      <li><span class="pin">1</span><div><b>HUD + target legend</b>Score, hi-score, wave, and the three enemies named for what you fight in real work. DOM text, not canvas.</div></li>
+      <li><span class="pin">2</span><div><b>Play-field</b>Ship patrols and auto-fires. Enemies spawn here only. Its bottom edge is measured from the text block, so it adapts.</div></li>
+      <li><span class="pin">3</span><div><b>Planet</b>The existing ringed planet, larger. Baked once. Always kept out of the text zone.</div></li>
+      <li><span class="pin">4</span><div><b>Text zone</b>Status badge, name, role, one-line pitch, amber “Send an inquiry” and “Press start”. Aligned to the 46rem column.</div></li>
+      <li><span class="pin">5</span><div><b>Fade</b>A gradient into the page ground, so the body begins without a hard edge.</div></li>
+      <li><span class="pin">6</span><div><b>Scroll cue + Pause</b>Pause is required for accessibility whenever motion runs longer than five seconds.</div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 02 pixel kit -->
+<section class="sec dark" aria-labelledby="s2"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">02</span><p class="k">Pixel kit</p><h2 id="s2">Six sprites, <span style="color:var(--ice)">one story</span></h2><p class="d">The ship shoots down bugs, scope creep and ambiguity. It is a one-glance version of what a System Analyst and QA lead does, so creatives and recruiters both get the joke.</p></header>
+  <div class="sprites">
+    <div class="spr"><div class="cv"><canvas id="sp-ship"></canvas></div><b>Player</b><span>17×11, scale 2</span></div>
+    <div class="spr"><div class="cv"><canvas id="sp-crab"></canvas></div><b>Bug</b><span>11×8 · 100 pts</span></div>
+    <div class="spr"><div class="cv"><canvas id="sp-squid"></canvas></div><b>Scope creep</b><span>8×8 · 150 pts</span></div>
+    <div class="spr"><div class="cv"><canvas id="sp-ghost"></canvas></div><b>Ambiguity</b><span>9×8 · 250 pts</span></div>
+    <div class="spr"><div class="cv"><canvas id="sp-bullet"></canvas></div><b>Shot</b><span>5×2 + head</span></div>
+    <div class="spr"><div class="cv"><canvas id="sp-boom"></canvas></div><b>Hit</b><span>flash + 10 sparks</span></div>
+  </div>
+  <ul class="sw">
+    <li><div class="c" style="background:#0d1d38"></div><div class="t"><b>Deep field</b><code>#070E20→#142749</code></div></li>
+    <li><div class="c" style="background:#366798"></div><div class="t"><b>Planet</b><code>6 steps #101F43→#78A5CB</code></div></li>
+    <li><div class="c" style="background:#6aa8ff"></div><div class="t"><b>Player hull</b><code>#2A52B8 #3B82F6 #93C5FD</code></div></li>
+    <li><div class="c" style="background:#38bdf8"></div><div class="t"><b>Shots</b><code>#38BDF8 + #FFF</code></div></li>
+    <li><div class="c" style="background:linear-gradient(90deg,#818cf8 33%,#4ade80 33% 66%,#94a3b8 66%)"></div><div class="t"><b>Enemies</b><code>#818CF8 #4ADE80 #94A3B8</code></div></li>
+    <li><div class="c" style="background:#fbbf24"></div><div class="t"><b>Sparks, hi-score, CTA</b><code>#FBBF24</code></div></li>
+  </ul>
+  <div class="rule3">
+    <p><b>Enemies sit away from the brand blues</b> (indigo, green, slate) so they pop against space but never compete with the planet or the ship.</p>
+    <p><b>Amber means “act” or “reward”.</b> It is the CTA, the hi-score and the explosion sparks. Nothing else in the banner is amber.</p>
+    <p><b>Whole-number pixel size.</b> The canvas scales by 2×, 3× and so on, never 2.5×, so every pixel is the same size and edges stay crisp.</p>
+  </div>
+</div></section>
+
+<!-- 03 type + contrast -->
+<section class="sec" aria-labelledby="s3"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">03</span><p class="k">Type &amp; legibility</p><h2 id="s3">Pixel type labels, <span style="color:var(--inkc)">normal type reads</span></h2><p class="d">No new fonts: Schibsted Grotesk, JetBrains Mono and Silkscreen are already loaded on the site.</p></header>
+  <div class="tw">
+    <div class="tc"><p class="role">Name · Schibsted Grotesk 700</p><p style="font:700 clamp(2rem,4.2vw,3.2rem)/1 var(--sans);letter-spacing:-.055em">Christine Mosqueda</p><p class="s"><code>clamp(2.5rem, 7.6vw, 4.6rem)</code> · −0.055em · fits one line in the 46rem column.</p></div>
+    <div class="tc"><p class="role">HUD · Silkscreen</p><p class="pix" style="font-size:1rem;color:var(--inkc)">1UP 002400 &nbsp; HI-SCORE <span style="color:#92400e">077950</span> &nbsp; WAVE 02</p><p class="s"><code>.74rem</code> · +0.12em · uppercase · numbers only, never a sentence.</p></div>
+  </div>
+  <p class="k" style="margin:2rem 0 .8rem">Text on the scene (WCAG contrast)</p>
+  <table>
+    <thead><tr><th scope="col">Foreground</th><th scope="col">Background</th><th scope="col">Ratio</th><th scope="col">Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Name <code>#EEF4FC</code></td><td>Scene, text zone <code>#0D1D38–#142749</code> + dark scrim</td><td class="n ok">13.4–15.2 : 1</td><td>Pass (AAA)</td></tr>
+      <tr><td>Role <code>#60A5FA</code></td><td>Scene <code>#0D1D38</code></td><td class="n ok">6.6 : 1</td><td>Pass (AA)</td></tr>
+      <tr><td>Pitch <code>#C3D0E2</code></td><td>Scene <code>#0D1D38</code></td><td class="n ok">10.8 : 1</td><td>Pass (AAA)</td></tr>
+      <tr><td>Legend <code>#9FB0C7</code></td><td>Scene <code>#0D1D38</code></td><td class="n ok">7.6 : 1</td><td>Pass (AAA)</td></tr>
+      <tr><td>Amber CTA label <code>#03060C</code></td><td>Amber <code>#FBBF24</code></td><td class="n ok">12.2 : 1</td><td>Pass (AAA)</td></tr>
+      <tr><td>Name <code>#EEF4FC</code></td><td>Planet highlight <code>#78A5CB</code></td><td class="n bad">2.4 : 1</td><td><b>Fail, so text never overlaps the planet.</b> The play-field rule enforces this.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<!-- 04 responsive -->
+<section class="sec" style="background:#e6edf6" aria-labelledby="s4"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">04</span><p class="k">Responsive</p><h2 id="s4">Huge, but <span style="color:var(--inkc)">never a wall</span></h2><p class="d">The banner is a feature, not a gate: on every screen the next section peeks in so people know to scroll.</p></header>
+  <div class="frames">
+    <div class="fr"><h4>Desktop · top bar + 46rem column</h4>
+      <div class="scr" style="aspect-ratio:16/10"><i style="left:3%;top:4%;width:24%;height:6%;border:1px dashed #38bdf8"></i><i style="right:5%;top:8%;width:22%;aspect-ratio:1;border-radius:50%;background:#366798"></i><i style="left:7%;top:20%;width:7%;height:7%;background:#6aa8ff"></i><i style="left:30%;top:50%;width:46%;height:6%;background:#eef4fc"></i><i style="left:30%;top:60%;width:26%;height:3%;background:#60a5fa"></i><i style="left:30%;top:72%;width:14%;height:8%;background:#fbbf24"></i></div>
+      <p><code>height: clamp(36rem, 92svh, 50rem)</code>. No side panel: the banner runs full width under a floating top bar, and the text aligns to the 46rem column.</p></div>
+    <div class="fr"><h4>Phone</h4>
+      <div class="scr" style="aspect-ratio:9/16"><i style="left:5%;top:3%;width:90%;height:3%;border:1px dashed #38bdf8"></i><i style="right:3%;top:12%;width:40%;aspect-ratio:1;border-radius:50%;background:#366798"></i><i style="left:8%;top:17%;width:15%;height:5%;background:#6aa8ff"></i><i style="left:6%;top:52%;width:80%;height:6%;background:#eef4fc"></i><i style="left:6%;top:62%;width:36%;height:3%;background:#60a5fa"></i><i style="left:6%;top:76%;width:40%;height:7%;background:#fbbf24"></i><i style="left:0;right:0;bottom:0;height:8%;background:#0b1424"></i></div>
+      <p><code>clamp(34rem, 90svh, 42rem)</code>. Legend and “Press start” hide. Touch is never captured, so scrolling is untouched.</p></div>
+  </div>
+  <p class="k" style="margin:2.4rem 0 .8rem">Navigation: spelled out on desktop, collapsible on phones</p>
+  <div class="frames" style="align-items:start">
+    <div class="fr"><h4>Desktop and landscape (56rem and wider)</h4>
+      <div style="display:flex;align-items:center;gap:1rem;padding:.55rem 1rem;border:1px solid rgba(111,158,204,.46);border-radius:1.3rem;background:#0b1627;color:#9fb0c7;font-size:.82rem"><b class="mono" style="color:#eef4fc;font-size:.74rem;white-space:nowrap">rocketpuncher1000 / README</b><span style="margin-left:auto;display:flex;gap:1.1rem;flex-wrap:wrap"><span>Work</span><span>Tools</span><span style="color:#60a5fa;border-bottom:2px solid #60a5fa">Writing</span><span>Experience</span><span>Art gallery</span><span>Contact</span></span></div>
+      <p>All six links are visible at once. The current section is underlined as you scroll. No hamburger, no side panel.</p></div>
+    <div class="fr"><h4>Phone (under 56rem)</h4>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem .9rem;border:1px solid rgba(111,158,204,.46);border-radius:1.3rem;background:#0b1627;color:#eef4fc"><b class="mono" style="font-size:.7rem">rocketpuncher1000 / README</b><span aria-hidden="true" style="color:#60a5fa;font-size:1.2rem">☰</span></div>
+      <p>Collapses to a menu button that opens a dropdown. Closes on link tap or Escape.</p></div>
+  </div>
+</div></section>
+
+<!-- 05 kept from the site -->
+<section class="sec" aria-labelledby="s4b"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">05</span><p class="k">Kept from your site</p><h2 id="s4b">Footer, themes and <span style="color:var(--inkc)">the top bar</span></h2><p class="d">Three things you asked to retain. Each one is built in <span class="mono">banner-prototype.html</span> using the live site’s own tokens and rules, so you can try them there.</p></header>
+
+  <p class="k" style="margin-bottom:.8rem">The space footer, with the translucent “Rocket Puncher” watermark</p>
+  <div class="kept">
+    <div class="ftr d"><div class="pl"></div><span class="wm" aria-hidden="true">Rocket Puncher</span><h4>Contact</h4><span class="go">Send an inquiry</span><div class="ln"><span>Email</span><span>LinkedIn</span><span>GitHub</span><span>Résumé</span></div><small>Dark</small></div>
+    <div class="ftr l"><div class="pl"></div><span class="wm" aria-hidden="true">Rocket Puncher</span><h4>Contact</h4><span class="go">Send an inquiry</span><div class="ln"><span>Email</span><span>LinkedIn</span><span>GitHub</span><span>Résumé</span></div><small>Light</small></div>
+  </div>
+  <div class="two" style="margin-top:1.2rem">
+    <div class="panel"><h3>Exactly as today</h3><ul>
+      <li><b>Own space canvas behind the content:</b> drifting stars, the ringed planet at the right, an occasional comet. Same palettes as <code>PixelSpace.tsx</code>.</li>
+      <li><b>Watermark:</b> Silkscreen 700, <code>clamp(1.4rem, 4.8vw, 4.1rem)</code>, bottom right, <code>aria-hidden</code>, ignores the pointer. Dark <code>#84B0F5</code> at 29% opacity, light <code>#315F97</code> at 22%.</li>
+      <li><b>Veil gradient</b> keeps the heading and links readable on the left; it gets stronger on phones.</li>
+    </ul></div>
+    <div class="panel"><h3>What changed</h3><ul>
+      <li><b>Shares the loop with the banner.</b> One 30 fps timer draws whichever of the two is on screen; the footer is idle until you reach it.</li>
+      <li><b>Cost:</b> a second small canvas. Desktop script per frame went from 0.16 to 0.20 ms, thread from 4.1% to 5.2%.</li>
+      <li><b>Contact links</b> sit in 44px rows. The inquiry button is the same single amber action.</li>
+    </ul></div>
+  </div>
+
+  <p class="k" style="margin:2.4rem 0 .8rem">Light and dark mode</p>
+  <div class="tgl">
+    <div class="scene d"><span class="hs" aria-hidden="true">HI-SCORE 077950</span><b>Christine Mosqueda</b><i>System Analyst</i><p>I map how people actually work, turn what I learn into requirements, and test what gets built.</p><span class="pp"></span></div>
+    <div class="scene l"><span class="hs" aria-hidden="true">HI-SCORE 077950</span><b>Christine Mosqueda</b><i>System Analyst</i><p>I map how people actually work, turn what I learn into requirements, and test what gets built.</p><span class="pp"></span></div>
+  </div>
+  <div class="steps">
+    <div><b>Same switch</b><p>Sun/moon button in the bar. Same <code>portfolio-theme</code> key and <code>data-theme</code> attribute as the live site, so a saved choice carries over. Updates <code>theme-color</code> too.</p></div>
+    <div><b>Scene rebuilt once</b><p>Switching redraws the sprites, planet and backdrop a single time. No per-frame cost. The light scene uses your existing light <code>PixelSpace</code> palette.</p></div>
+    <div><b>Darker pieces in light</b><p>Enemies, ship, bullets and sparks use deeper shades so they stay visible on the pale sky. The planet keeps its pale ice look.</p></div>
+  </div>
+  <p class="k" style="margin:1.6rem 0 .8rem">Light-mode text contrast (WCAG)</p>
+  <table>
+    <thead><tr><th scope="col">Foreground</th><th scope="col">Background</th><th scope="col">Ratio</th><th scope="col">Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Name <code>#0F172A</code></td><td>Scene <code>#E4EEF8–#D0E1F2</code></td><td class="n ok">13.4–15.2 : 1</td><td>Pass (AAA)</td></tr>
+      <tr><td>Role <code>#1D4ED8</code></td><td>Scene</td><td class="n ok">5.0–5.7 : 1</td><td>Pass (AA)</td></tr>
+      <tr><td>Pitch <code>#334155</code></td><td>Scene</td><td class="n ok">7.8–8.8 : 1</td><td>Pass (AAA)</td></tr>
+      <tr><td>Legend <code>#475569</code></td><td>Scene</td><td class="n ok">5.7–6.5 : 1</td><td>Pass (AA)</td></tr>
+      <tr><td>HI-SCORE <code>#92400E</code></td><td>Scene</td><td class="n ok">5.3–6.0 : 1</td><td>Pass (AA). The first try, <code>#B45309</code>, reached only 3.8–4.3 and was darkened.</td></tr>
+      <tr><td>Amber CTA label <code>#03060C</code></td><td>Amber <code>#F59E0B</code></td><td class="n ok">9.4 : 1</td><td>Pass (AAA)</td></tr>
+      <tr><td>Footer heading <code>#152D4B</code> / links <code>#254567</code></td><td>Footer <code>#E3EDF7</code></td><td class="n ok">11.7 / 8.3 : 1</td><td>Pass (AAA)</td></tr>
+      <tr><td>Footer heading <code>#EEF5FF</code> / links <code>#D6E5FF</code> (dark)</td><td>Footer <code>#0A1630</code></td><td class="n ok">16.4 / 14.1 : 1</td><td>Pass (AAA)</td></tr>
+    </tbody>
+  </table>
+
+  <p class="k" style="margin:2.4rem 0 .8rem">Top bar: hides on scroll down, returns on a small scroll up</p>
+  <div class="tgl" style="align-items:start">
+    <div class="fr"><h4>Scrolling down</h4><div class="bar up"><b class="mono" style="color:#eef4fc;font-size:.72rem">rocketpuncher1000 / README</b><span style="margin-left:auto">Work · Tools · Writing · Experience · Art gallery · Contact</span></div><p>Slides up and out of the way after more than 6 px of downward scroll, so the article gets the whole screen.</p></div>
+    <div class="fr"><h4>Scrolling up, even slightly</h4><div class="bar"><b class="mono" style="color:#eef4fc;font-size:.72rem">rocketpuncher1000 / README</b><span style="margin-left:auto">Work · Tools · <u style="color:#60a5fa">Writing</u> · Experience · Art gallery · Contact</span></div><p>Returns after 6 px of upward scroll. Always shown within 80 px of the top.</p></div>
+  </div>
+  <div class="panel" style="margin-top:1.2rem"><h3>Same rules as today, now on desktop too</h3><ul>
+    <li><b>Copied from <code>PortfolioNavigation.tsx</code>:</b> 6 px threshold, 80 px top zone, one animation frame per scroll batch, passive listener, <code>.32s</code> slide. Today it is phones only; the prototype applies it on every width because the bar is now the only navigation.</li>
+    <li><b>Never hides</b> while the phone menu is open or keyboard focus is inside the bar. No slide animation under reduced motion.</li>
+    <li><b>Verified in Chrome:</b> bar state was shown at top, hidden after scrolling down, shown again after a 60 px scroll up.</li>
+  </ul></div>
+</div></section>
+
+<!-- 06 performance -->
+<section class="sec dark" aria-labelledby="s5"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">06</span><p class="k">Performance, measured</p><h2 id="s5">Will it affect <span style="color:var(--ice)">performance and rendering?</span></h2><p class="d">Short answer: a little, and it is controllable. I built the prototype and measured it in Chrome (6 seconds per run, software rendering, so these are conservative).</p></header>
+  <div class="big">
+    <div><b>0.20<small> ms</small></b><span>script per frame, desktop (max 1.5)</span></div>
+    <div><b>5.2<small>%</small></b><span>of one CPU thread, desktop, 30 fps</span></div>
+    <div><b>0<small>%</small></b><span>when scrolled away or reduced motion</span></div>
+    <div><b>5.9<small> KB</small></b><span>script, gzipped, unminified. No image or video.</span></div>
+  </div>
+  <table style="background:var(--elev);color:var(--text);border-color:var(--line2)">
+    <thead><tr><th scope="col" style="background:var(--carbon);color:var(--text3)">Scenario</th><th scope="col" style="background:var(--carbon);color:var(--text3)">Main thread busy</th><th scope="col" style="background:var(--carbon);color:var(--text3)">Script / frame</th><th scope="col" style="background:var(--carbon);color:var(--text3)">fps</th><th scope="col" style="background:var(--carbon);color:var(--text3)">Largest paint</th></tr></thead>
+    <tbody style="--x:1">
+      <tr><td style="border-color:var(--line)">Desktop 1440×900</td><td class="n" style="border-color:var(--line)">5.2%</td><td class="n" style="border-color:var(--line)">0.20 ms</td><td class="n" style="border-color:var(--line)">30</td><td style="border-color:var(--line)">Name (H1), 548 ms</td></tr>
+      <tr><td style="border-color:var(--line)">Desktop, CPU slowed 4× (mid-range phone)</td><td class="n" style="border-color:var(--line)">28%</td><td class="n" style="border-color:var(--line)">1.10 ms</td><td class="n" style="border-color:var(--line)">30</td><td style="border-color:var(--line)">Name (H1)</td></tr>
+      <tr><td style="border-color:var(--line)">Desktop, CPU slowed 6× (low-end phone)</td><td class="n" style="border-color:var(--line)">39%</td><td class="n" style="border-color:var(--line)">1.50 ms (max 4.4)</td><td class="n" style="border-color:var(--line)">30</td><td style="border-color:var(--line)">Name (H1)</td></tr>
+      <tr><td style="border-color:var(--line)">Phone 390×844</td><td class="n" style="border-color:var(--line)">3.8%</td><td class="n" style="border-color:var(--line)">0.17 ms</td><td class="n" style="border-color:var(--line)">30</td><td style="border-color:var(--line)">Pitch text, 176 ms</td></tr>
+      <tr><td style="border-color:var(--line)">Phone, CPU slowed 4×</td><td class="n" style="border-color:var(--line)">20%</td><td class="n" style="border-color:var(--line)">0.82 ms</td><td class="n" style="border-color:var(--line)">30</td><td style="border-color:var(--line)">Pitch text</td></tr>
+      <tr><td style="border-color:var(--line)">Reduced motion · or scrolled past the banner</td><td class="n" style="border-color:var(--line)">0%</td><td class="n" style="border-color:var(--line)">n/a</td><td class="n" style="border-color:var(--line)">0</td><td style="border-color:var(--line)">Name (H1)</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:1rem"><b>How to read this.</b> 30 fps leaves 33 ms per frame and the script uses under 1 ms of it. “Busy” also counts painting, which I forced onto the CPU by turning the GPU off; a normal browser hands that to the GPU. Layout shift measured 0.001 on desktop and 0.022 on phone (re-measured with the footer, theme toggle and scroll-hiding bar in place) (Google’s “good” line is 0.1). Numbers are from this machine, not your visitors’ devices, so re-run the check below on a real phone.</p>
+
+  <div class="two" style="margin-top:1.5rem">
+    <div class="panel"><h3>Why it is cheap</h3><ul>
+      <li><b>Fixed small canvas.</b> About 480×270 logical pixels, scaled up by the GPU. A bigger monitor costs nothing extra.</li>
+      <li><b>Opaque canvas, baked background.</b> Gradient, nebula and planet are drawn once; each frame is a single image copy.</li>
+      <li><b>Sprites pre-rendered.</b> Per frame: about 30 image copies and a few small rectangles.</li>
+      <li><b>Stops itself.</b> Off-screen, tab hidden, paused, reduced-motion or Save-Data: no frames at all.</li>
+      <li><b>HUD is plain text</b> updated at most four times a second.</li>
+      <li><b>Mask-free.</b> A plain gradient overlay does the fade instead of a CSS mask over the live canvas, which can add work on every frame.</li>
+    </ul></div>
+    <div class="panel x"><h3>What actually cost something</h3><ul>
+      <li><b>A CSS blink on “Press start”</b> and a bobbing scroll arrow cost more than the whole shooter (about 9% of the thread at 4× slowdown). I removed both. <b>Keep UI animation out of the banner.</b></li>
+      <li><b>Backdrop blur over the canvas.</b> Your CSS already warns about this; the prototype avoids it.</li>
+      <li><b>Scanline overlay and scrim:</b> about 2% together at 4× slowdown. Cheap, kept.</li>
+      <li><b>Wider banner, same cost:</b> removing the side panel made the banner full-width; the canvas stays about 480 logical pixels wide, so cost barely moved. Adding the footer canvas and light/dark added about one point (4.1% to 5.2%), and only while a canvas is on screen.</li>
+      <li><b>Low-end phones:</b> one frame took up to 4–5 ms at 6× slowdown. Still inside budget, but that is why the loop is capped at 30 fps.</li>
+    </ul></div>
+  </div>
+
+  <p class="k" style="margin:2.2rem 0 .8rem">Compared with the other ways to make a big animated banner</p>
+  <table style="background:var(--elev);color:var(--text);border-color:var(--line2)">
+    <thead><tr><th scope="col" style="background:var(--carbon);color:var(--text3)">Approach</th><th scope="col" style="background:var(--carbon);color:var(--text3)">Download</th><th scope="col" style="background:var(--carbon);color:var(--text3)">Runtime cost</th><th scope="col" style="background:var(--carbon);color:var(--text3)">Verdict</th></tr></thead>
+    <tbody>
+      <tr><td style="border-color:var(--line)"><b>Code-drawn canvas (this)</b></td><td style="border-color:var(--line)">A few KB of script</td><td style="border-color:var(--line)">Measured above</td><td style="border-color:var(--line)">Recommended. Matches your existing <code>PixelSpace</code>.</td></tr>
+      <tr><td style="border-color:var(--line)">GIF / animated WebP / MP4 loop</td><td style="border-color:var(--line)">Typically hundreds of KB to several MB</td><td style="border-color:var(--line)">Decoding, and it blurs when scaled</td><td style="border-color:var(--line)">Heavier, blurrier, no interaction.</td></tr>
+      <tr><td style="border-color:var(--line)">Many animated DOM/CSS sprites</td><td style="border-color:var(--line)">Small</td><td style="border-color:var(--line)">Style and layout work per element (we saw this with just two small animations)</td><td style="border-color:var(--line)">Avoid for the action itself.</td></tr>
+      <tr><td style="border-color:var(--line)">WebGL / game engine</td><td style="border-color:var(--line)">Tens to hundreds of KB</td><td style="border-color:var(--line)">GPU wake-up, more battery</td><td style="border-color:var(--line)">Overkill for 2D pixel art.</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><b>Two things the numbers can’t show.</b> The banner is the first thing painted, so if its text were drawn in the canvas it would hurt search and accessibility; here it is real HTML, and it is the largest paint. And the site is prerendered (<span class="mono">scripts/prerender.mjs</span>), so the banner must ship a CSS gradient poster before the canvas starts. The prototype does, which is why nothing jumps.</p>
+</div></section>
+
+<!-- 06 a11y -->
+<section class="sec" aria-labelledby="s6"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">07</span><p class="k">Access &amp; fallbacks</p><h2 id="s6">Everyone gets <span style="color:var(--inkc)">the same page</span></h2></header>
+  <div class="two">
+    <div class="panel"><h3>Built in</h3><ul>
+      <li><b>Reduced motion:</b> starts paused on a composed mid-battle poster frame. “Play” is an explicit opt-in.</li>
+      <li><b>Pause button</b> (44px target) for anyone, always visible.</li>
+      <li><b>Canvas and HUD are <code>aria-hidden</code>.</b> Nothing important lives only in them.</li>
+      <li><b>No-JS / pre-hydration:</b> the CSS gradient poster shows and the layout height is reserved, so there is no jump.</li>
+      <li><b>Touch is never captured.</b> Only a mouse steers the ship and clicks fire a spread.</li>
+    </ul></div>
+    <div class="panel"><h3>Decisions for you</h3><ul>
+      <li><b>Light theme:</b> decided. Both themes ship, and the game stays dark-only as it is today.</li>
+      <li><b>HI-SCORE 077950</b> is a wink at your 77.95 SUS score. Keep it as an easter egg, or drop it.</li>
+      <li><b>“Press start”</b> goes to the playable Rocket Puncher world. “Send an inquiry” stays the one amber button.</li>
+      <li><b>Intensity:</b> Calm (ship and stars only), Arcade (prototype), or Arcade + mouse (included).</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- 07 build -->
+<section class="sec" style="background:#e6edf6" aria-labelledby="s7"><div class="wrap">
+  <header class="sh"><span class="n" aria-hidden="true">08</span><p class="k">If you like it</p><h2 id="s7">Build plan <span style="color:var(--inkc)">for this repo</span></h2><p class="d">Nothing in <span class="mono">src/</span> has been changed. Your <span class="mono">PixelSpace.tsx</span> already has the safeguards (30 ms cap, visibility pause, reduced-motion, sprite pre-render), so this extends it rather than replacing it.</p></header>
+  <table>
+    <thead><tr><th scope="col">Change</th><th scope="col">Where</th><th scope="col">Effort</th></tr></thead>
+    <tbody>
+      <tr><td>Add a <span class="mono">scene="hero"</span> to the existing canvas component: ship, enemies, bullets, particles, HUD values</td><td><code>src/components/PixelSpace.tsx</code> (or a new <code>HeroBanner.tsx</code>)</td><td><span class="eff m">Medium</span></td></tr>
+      <tr><td>Remove the left rail on the home page: expanded top bar on desktop, existing collapsible menu on phones. The page is no longer a two-column grid</td><td><code>src/components/PortfolioNavigation.tsx</code>, <code>src/editorial.css</code> (<code>.editorial-home</code> grid, <code>.portfolio-rail</code>)</td><td><span class="eff m">Medium</span></td></tr>
+      <tr><td>Swap the 7–10rem strip for the tall banner; keep the 46rem column below</td><td><code>src/pages/Home.tsx</code>, <code>src/editorial.css</code> (<code>.editorial-intro-space</code>)</td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Move name, role, pitch and the two buttons into the banner</td><td><code>src/pages/Home.tsx</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Theme-aware sprite and backdrop rebuild; footer scene shares the banner loop</td><td><code>PixelSpace.tsx</code>, <code>src/components/ContactSection.tsx</code> (markup and watermark stay as they are)</td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Hide-on-scroll on every width, not only phones</td><td><code>PortfolioNavigation.tsx</code> (drop the phone-only guard), <code>.portfolio-rail[data-hidden]</code> in <code>editorial.css</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Pause control, poster frame, integer pixel size</td><td><code>PixelSpace.tsx</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Keep hero text in the prerendered HTML so the banner never hides content from search</td><td><code>scripts/prerender.mjs</code></td><td><span class="eff s">Small</span></td></tr>
+      <tr><td>Check on a real phone: Chrome DevTools &gt; Performance, 4× CPU slowdown. Target: script under 2 ms per frame, main thread under 25% busy, headline still the largest paint.</td><td>Open the prototype with <code>?perf</code> for a live readout</td><td><span class="eff s">Small</span></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<footer class="end"><div class="wrap"><span>Brand Board · Feature Banner v3</span><span>Companion: design/banner-prototype.html</span></div></footer>
+
+<script>
+/* sprite sheet: same data as the prototype */
+(() => {
+  const C = { ship:['#2a52b8','#3b82f6','#93c5fd','#a5f3fc','#ffffff'], crab:['#4f46e5','#818cf8','#e0e7ff'], squid:['#059669','#4ade80','#bbf7d0'], ghost:['#475569','#94a3b8','#e2e8f0'] };
+  const TOP = ['      00         ','      0100       ','  0   01110      ','  00  0111110    ','  0100 011122100 '];
+  const D = {
+    ship: [[...TOP,'00111111122233344',...[...TOP].reverse()]],
+    crab: [['  0     0  ','   0   0   ','  1111111  ',' 11 111 11 ','11111111111','1 1111111 1','1 1     1 1','   11 11   '],['  0     0  ','0  0   0  0','0 1111111 0','111 111 111','11111111111',' 111111111 ','  1     1  ',' 1       1 ']],
+    squid: [['   22   ','  1111  ',' 111111 ','11 11 11','11111111','  0  0  ',' 0 00 0 ','0 0  0 0'],['   22   ','  1111  ',' 111111 ','11 11 11','11111111',' 0 00 0 ','0      0',' 0    0 ']],
+    ghost: [['  11111  ',' 1111111 ','111111111','11 111 11','111111111','111111111','011111110','1 11 11 1'],['  11111  ',' 1111111 ','111111111','11 111 11','111111111','111111111','011111110',' 11 1 11 ']],
+  };
+  function put(id, key, scale, gap) {
+    const cv = document.getElementById(id), x = cv.getContext('2d'), frames = D[key], w = frames[0][0].length, h = frames[0].length;
+    cv.width = (w * frames.length + gap * (frames.length - 1)) * scale; cv.height = h * scale;
+    frames.forEach((rows, f) => rows.forEach((row, ry) => { for (let rx = 0; rx < w; rx++) { const ch = row[rx]; if (ch === ' ') continue; x.fillStyle = C[key][+ch]; x.fillRect((f * (w + gap) + rx) * scale, ry * scale, scale, scale); } }));
+    cv.style.width = cv.width * (key === 'ship' ? 2.6 : 3.2) / scale + 'px';
+  }
+  put('sp-ship', 'ship', 2, 0); put('sp-crab', 'crab', 2, 2); put('sp-squid', 'squid', 2, 2); put('sp-ghost', 'ghost', 2, 2);
+  const b = document.getElementById('sp-bullet'), bx = b.getContext('2d'); b.width = 14; b.height = 2; bx.fillStyle = '#38bdf8'; bx.fillRect(0, 0, 5, 2); bx.fillStyle = '#fff'; bx.fillRect(5, 0, 2, 2); b.style.width = '84px';
+  const e = document.getElementById('sp-boom'), ex = e.getContext('2d'); e.width = 36; e.height = 24; e.style.width = '108px';
+  ex.fillStyle = '#fff'; ex.fillRect(4, 11, 11, 2); ex.fillRect(9, 6, 2, 11);
+  [[20,4,'#fbbf24'],[26,9,'#fde68a'],[28,16,'#fbbf24'],[22,20,'#fff'],[12,21,'#fde68a'],[5,18,'#fbbf24'],[3,6,'#fff'],[14,2,'#fde68a'],[30,12,'#fff'],[17,17,'#fbbf24']].forEach(([x,y,c]) => { ex.fillStyle = c; ex.fillRect(x, y, 2, 2); });
+})();
+</script>
+</body>
+</html>

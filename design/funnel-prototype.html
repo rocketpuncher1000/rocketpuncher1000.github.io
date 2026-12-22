@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christine Mosqueda (Rocket Puncher) | Mission Brief prototype</title>
+<!--
+  PROTOTYPE — "Mission Brief": a magazine-style funnel that keeps the Orbital space theme.
+  Open this file straight from the repo (it reads ../public and ../src/assets for real images).
+  Copy is taken from the site's own data files; nothing here is invented except layout.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #03060c; --carbon: #070d18; --elev: #0b1424;
+    --line: rgba(148,163,184,.16); --line-strong: rgba(148,163,184,.28);
+    --text: #eef4fc; --text2: #9fb0c7; --text3: #8a9bb3;
+    --cobalt: #3b82f6; --ice: #60a5fa; --cyan: #38bdf8; --amber: #fbbf24; --live: #34d399;
+
+    --paper: #eef3f9; --card: #ffffff; --ink: #0f172a; --ink2: #475569; --ink3: #556377;
+    --ink-cobalt: #1d4ed8; --rule: rgba(15,23,42,.14);
+
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --pixel: "Silkscreen", "JetBrains Mono", monospace;
+    --wrap: min(1120px, calc(100% - 2.5rem));
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { margin: 0; font-family: var(--sans); background: var(--void); color: var(--text); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  h1, h2, h3, p { margin: 0; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+  .wrap { width: var(--wrap); margin-inline: auto; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: fixed; left: 1rem; top: 0; z-index: 99; background: var(--amber); color: var(--void); padding: .6rem .9rem; font-weight: 600; transform: translateY(-120%); }
+  .skip:focus { transform: none; }
+
+  /* ---------- shared atoms ---------- */
+  .mono { font-family: var(--mono); }
+  .kicker { font: 600 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+  .paper .kicker { color: var(--ink-cobalt); }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .btn { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.9rem; padding: 0 1.25rem; border-radius: .6rem; font: 600 .95rem var(--sans); text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .15s, background .15s, border-color .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-go { background: var(--amber); color: var(--void); box-shadow: 0 0 0 1px rgba(251,191,36,.4), 0 10px 28px -10px rgba(251,191,36,.55); }
+  .btn-go:hover { background: #fde047; }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--line-strong); }
+  .btn-ghost:hover { border-color: var(--ice); background: rgba(96,165,250,.08); }
+  .paper .btn-ghost { color: var(--ink); border-color: var(--rule); }
+  .paper .btn-ghost:hover { border-color: var(--ink-cobalt); background: rgba(29,78,216,.06); }
+  .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .6rem; border: 1px solid var(--line-strong); border-radius: 99px; font: 500 .72rem/1.3 var(--mono); color: var(--text2); }
+  .paper .chip { border-color: var(--rule); color: var(--ink2); background: #fff; }
+  .dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
+  .pix { font-family: var(--pixel); letter-spacing: .06em; text-transform: uppercase; }
+
+  section { position: relative; }
+  .dark { background: var(--void); color: var(--text); }
+  .dark.grid { background-image: linear-gradient(to right, rgba(56,189,248,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,.045) 1px, transparent 1px); background-size: 36px 36px; }
+  .paper { background: var(--paper); color: var(--ink); }
+  .pad { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+
+  .sec-head { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.4rem; align-items: end; margin-bottom: clamp(2rem, 4vw, 3.2rem); }
+  .folio { grid-row: span 2; font: 400 clamp(3.6rem, 8vw, 6rem)/.8 var(--serif); color: transparent; -webkit-text-stroke: 1px var(--line-strong); }
+  .paper .folio { -webkit-text-stroke-color: rgba(29,78,216,.45); }
+  .sec-head h2 { font-size: clamp(1.8rem, 3.6vw, 2.8rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; max-width: 22ch; }
+  .sec-head h2 em { font: italic 400 1.1em/1 var(--serif); letter-spacing: -.01em; color: var(--ice); }
+  .paper .sec-head h2 em { color: var(--ink-cobalt); }
+  .sec-head .deck { grid-column: 2; color: var(--text2); max-width: 56ch; margin-top: .6rem; }
+  .paper .sec-head .deck { color: var(--ink2); }
+
+  /* ---------- nav ---------- */
+  .nav { position: sticky; top: 0; z-index: 50; background: rgba(3,6,12,.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 1.2rem; min-height: 4rem; }
+  .brand { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; font: 600 .82rem var(--mono); letter-spacing: .02em; white-space: nowrap; }
+  .brand img { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(96,165,250,.5); }
+  .nav-links { display: flex; gap: .2rem; margin-left: auto; }
+  .nav-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .8rem; color: var(--text2); text-decoration: none; font-size: .88rem; border-radius: .5rem; }
+  .nav-links a:hover, .nav-links a[aria-current] { color: var(--text); background: rgba(96,165,250,.1); }
+  .stage { display: flex; flex-direction: column; gap: .25rem; min-width: 8.4rem; font: 500 .66rem/1 var(--mono); letter-spacing: .1em; color: var(--text3); text-transform: uppercase; }
+  .stage b { color: var(--cyan); font-weight: 600; }
+  .stage i { display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .stage i::after { content: ""; display: block; height: 100%; width: var(--p, 14%); background: linear-gradient(90deg, var(--cobalt), var(--cyan)); transition: width .4s; }
+  .nav .btn { min-height: 2.5rem; padding: 0 1rem; font-size: .88rem; }
+
+  /* ---------- 01 cover ---------- */
+  .cover { padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem); overflow: clip; }
+  .cover::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 50rem 30rem at 85% 10%, rgba(59,130,246,.22), transparent 60%), radial-gradient(ellipse 30rem 20rem at 0 100%, rgba(56,189,248,.09), transparent 60%); pointer-events: none; }
+  .masthead { display: flex; justify-content: space-between; gap: 1rem; padding-block: .8rem; border-block: 1px solid var(--line); font: 500 .68rem/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text3); margin-bottom: clamp(1.8rem, 4vw, 3.2rem); }
+  .masthead b { color: var(--text); font-weight: 600; }
+  .cover-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; position: relative; }
+  .cover h1 { font-size: clamp(2.5rem, 5.6vw, 4.7rem); font-weight: 700; letter-spacing: -.045em; line-height: 1; margin-block: 1.1rem 1.4rem; text-wrap: balance; }
+  .cover h1 em { font: italic 400 1.08em/.9 var(--serif); letter-spacing: -.02em; color: var(--ice); }
+  .lede { font-size: clamp(1.02rem, 1.5vw, 1.2rem); color: var(--text2); max-width: 46ch; }
+  .lede strong { color: var(--text); font-weight: 600; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.9rem; align-items: center; }
+  .cta-note { margin-top: 1rem; font: 500 .74rem var(--mono); color: var(--text3); }
+  .cta-note span { color: var(--live); }
+  .scene { position: relative; aspect-ratio: 16 / 11; border: 1px solid var(--line-strong); border-radius: 1rem; overflow: hidden; background: linear-gradient(110deg, #070e20, #0d1d38 80%, #142749); box-shadow: 0 30px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05); }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+  .scene .c { position: absolute; width: 12px; height: 12px; border-color: var(--cyan); opacity: .8; }
+  .c.tl { top: 8px; left: 8px; border-top: 2px solid; border-left: 2px solid; } .c.tr { top: 8px; right: 8px; border-top: 2px solid; border-right: 2px solid; }
+  .c.bl { bottom: 8px; left: 8px; border-bottom: 2px solid; border-left: 2px solid; } .c.br { bottom: 8px; right: 8px; border-bottom: 2px solid; border-right: 2px solid; }
+  .hud { position: absolute; top: 1.1rem; left: 1.3rem; font: 500 .62rem/1.5 var(--pixel); color: var(--ice); letter-spacing: .1em; text-transform: uppercase; }
+  .hud b { color: var(--amber); font-weight: 400; }
+  .inside { position: absolute; inset: auto .9rem .9rem .9rem; padding: .85rem 1rem; border: 1px solid var(--line-strong); border-radius: .7rem; background: rgba(3,6,12,.78); backdrop-filter: blur(8px); }
+  .inside p { font: 600 .64rem/1 var(--mono); letter-spacing: .16em; color: var(--amber); margin-bottom: .55rem; }
+  .inside ul { display: grid; gap: .3rem; font-size: .84rem; color: var(--text); }
+  .inside li { display: flex; gap: .6rem; }
+  .inside li span { font: 500 .72rem var(--mono); color: var(--cyan); min-width: 1.4rem; }
+
+  /* ---------- 02 proof ---------- */
+  .proof { border-block: 1px solid var(--line); background: var(--carbon); }
+  .proof-in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat { padding: 1.7rem 1.4rem 1.6rem; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; padding-left: 0; }
+  .stat .lab { font: 500 .68rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text3); }
+  .stat .num { display: block; margin-block: .5rem .15rem; font: 700 clamp(2.2rem, 4.4vw, 3.3rem)/1 var(--sans); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+  .stat .num small { font-size: .45em; color: var(--text3); letter-spacing: 0; margin-left: .2rem; font-weight: 500; }
+  .stat .what { color: var(--text2); font-size: .9rem; max-width: 24ch; }
+  .xp { height: 8px; margin-top: 1rem; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 8px); position: relative; overflow: hidden; }
+  .xp::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: repeating-linear-gradient(90deg, var(--cyan) 0 6px, transparent 6px 8px); }
+  .xp.amber::after { background: repeating-linear-gradient(90deg, var(--amber) 0 6px, transparent 6px 8px); }
+  .src { margin-top: .6rem; font: 500 .66rem var(--mono); color: var(--text3); }
+
+  /* ---------- 03 method ---------- */
+  .plan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; position: relative; }
+  .plan::before { content: ""; position: absolute; left: 8%; right: 8%; top: 2.1rem; border-top: 2px dashed rgba(29,78,216,.35); }
+  .step { position: relative; padding: 1.6rem 1.5rem 1.5rem; background: var(--card); border: 1px solid var(--rule); border-radius: 1rem; box-shadow: 0 14px 30px -20px rgba(15,23,42,.25); }
+  .step .badge { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; background: var(--ink); color: var(--amber); font: 400 .8rem var(--pixel); margin-bottom: 1.1rem; box-shadow: 0 0 0 6px var(--paper); position: relative; }
+  .step .meta { font: 600 .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-cobalt); }
+  .step h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin-block: .35rem .7rem; }
+  .step p { color: var(--ink2); font-size: .95rem; }
+  .step .out { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed var(--rule); display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  .step .out > span { font: 600 .64rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); margin-right: .2rem; }
+
+  /* ---------- 04 work ---------- */
+  .work { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2rem; }
+  .cover-story { position: relative; padding: clamp(1.5rem, 3vw, 2.3rem); border-radius: 1.1rem; background: var(--carbon); color: var(--text); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #1c2a44; box-shadow: 0 30px 50px -30px rgba(3,6,12,.7); }
+  .cover-story::after { content: ""; position: absolute; right: -4rem; top: -4rem; width: 16rem; height: 16rem; border-radius: 50%; background: radial-gradient(circle, rgba(59,130,246,.35), transparent 65%); pointer-events: none; }
+  .tag { align-self: flex-start; font: 400 .66rem var(--pixel); letter-spacing: .1em; text-transform: uppercase; background: var(--amber); color: var(--void); padding: .35rem .6rem; border-radius: 3px; }
+  .cover-story h3 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 700; letter-spacing: -.04em; line-height: 1; margin-block: 1.1rem .5rem; }
+  .cover-story .role { font: 500 .78rem var(--mono); color: var(--cyan); }
+  .cover-story .desc { margin-block: 1rem 1.4rem; color: var(--text2); max-width: 46ch; }
+  .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin-top: auto; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+  .mini b { display: block; font: 700 1.5rem/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .mini span { font: 500 .66rem/1.3 var(--mono); color: var(--text3); letter-spacing: .06em; text-transform: uppercase; }
+  .cover-story .go { margin-top: 1.4rem; align-self: flex-start; }
+  .paper .cover-story .btn-ghost { color: var(--text); border-color: var(--line-strong); }
+  .paper .cover-story .btn-ghost:hover { border-color: var(--ice); background: rgba(96,165,250,.1); }
+  .stories { display: grid; gap: 1.2rem; align-content: start; }
+  .story { display: block; padding: 1.3rem 1.4rem; background: var(--card); border: 1px solid var(--rule); border-radius: 1rem; text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; }
+  .story:hover { border-color: var(--ink-cobalt); transform: translateY(-2px); box-shadow: 0 16px 30px -18px rgba(29,78,216,.4); }
+  .story .top { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: .5rem; font: 500 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
+  .story h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; }
+  .story p { margin-top: .4rem; color: var(--ink2); font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .story .arrow { color: var(--ink-cobalt); font-weight: 600; }
+
+  /* ---------- 05 hangar ---------- */
+  .hangar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .craft { display: flex; flex-direction: column; background: var(--elev); border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; transition: border-color .15s, transform .15s, box-shadow .15s; }
+  .craft:hover { border-color: rgba(96,165,250,.5); transform: translateY(-3px); box-shadow: 0 20px 40px -20px rgba(59,130,246,.35); }
+  .craft .shot { aspect-ratio: 16 / 10; background: var(--carbon); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .craft .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .craft .body { display: flex; flex-direction: column; gap: .55rem; padding: 1.1rem 1.1rem 1.2rem; flex: 1; }
+  .craft .row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .craft h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+  .craft .plat { font: 500 .68rem var(--mono); color: var(--text3); }
+  .craft p { color: var(--text2); font-size: .86rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .craft .acts { margin-top: auto; padding-top: .7rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+  .craft .acts a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 .85rem; border-radius: .5rem; font: 600 .82rem var(--sans); text-decoration: none; border: 1px solid var(--line-strong); color: var(--text); }
+  .craft .acts a:first-child { background: var(--ice); border-color: var(--ice); color: var(--void); }
+  .craft .acts a:hover { border-color: var(--amber); }
+  .st { font: 600 .64rem var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: .2rem .5rem; border-radius: 3px; border: 1px solid var(--line-strong); color: var(--text2); white-space: nowrap; }
+  .st.live { color: var(--live); border-color: rgba(52,211,153,.4); }
+
+  /* ---------- 06 notes + log ---------- */
+  .duo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 3.5rem); }
+  .duo h3.sub { font: 600 .72rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-cobalt); padding-bottom: .8rem; border-bottom: 2px solid var(--ink); margin-bottom: .2rem; }
+  .post { display: grid; grid-template-columns: 5.2rem 1fr; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .post:hover h4 { color: var(--ink-cobalt); text-decoration: underline; text-underline-offset: .22em; }
+  .post time { font: 500 .72rem/1.5 var(--mono); color: var(--ink3); }
+  .post h4 { margin: 0; font-size: 1.12rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
+  .post span { display: block; margin-top: .3rem; font: 500 .7rem var(--mono); color: var(--ink3); letter-spacing: .04em; }
+  .log li { position: relative; padding: 1.1rem 0 1.1rem 1.7rem; border-bottom: 1px solid var(--rule); }
+  .log li::before { content: ""; position: absolute; left: 0; top: 1.5rem; width: .6rem; height: .6rem; background: var(--ink-cobalt); transform: rotate(45deg); }
+  .log li:first-child::before { background: var(--amber); outline: 2px solid var(--ink); outline-offset: 2px; }
+  .log b { display: block; font-size: 1rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
+  .log small { display: block; margin-top: .2rem; font: 500 .72rem/1.5 var(--mono); color: var(--ink3); }
+
+  /* ---------- 07 brief (conversion) ---------- */
+  .brief { overflow: clip; }
+  .brief::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 40rem 26rem at 15% 0, rgba(251,191,36,.1), transparent 60%), radial-gradient(ellipse 40rem 30rem at 100% 100%, rgba(59,130,246,.2), transparent 60%); pointer-events: none; }
+  .brief-grid { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .brief h2 { font-size: clamp(2.1rem, 4.6vw, 3.6rem); font-weight: 700; letter-spacing: -.045em; line-height: 1; margin-block: 1rem 1.2rem; text-wrap: balance; }
+  .brief h2 em { font: italic 400 1.1em/.9 var(--serif); color: var(--amber); letter-spacing: -.01em; }
+  .brief .lede { max-width: 38ch; }
+  .direct { margin-top: 2rem; display: grid; gap: .6rem; }
+  .direct a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.1rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: .6rem; background: rgba(11,20,36,.6); text-decoration: none; font-size: .92rem; }
+  .direct a:hover { border-color: var(--ice); }
+  .direct a span { font: 500 .7rem var(--mono); color: var(--text3); letter-spacing: .08em; text-transform: uppercase; }
+  .form { padding: clamp(1.3rem, 3vw, 2rem); background: var(--elev); border: 1px solid var(--line-strong); border-radius: 1.1rem; box-shadow: 0 30px 60px -30px #000, inset 0 1px 0 rgba(255,255,255,.05); }
+  .form .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+  .form .head b { font: 400 .72rem var(--pixel); letter-spacing: .1em; color: var(--amber); text-transform: uppercase; }
+  .form .head span { font: 500 .68rem var(--mono); color: var(--text3); }
+  .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+  label, legend { display: block; font: 600 .7rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text2); margin-bottom: .4rem; }
+  input[type=text], input[type=email], textarea { width: 100%; padding: .75rem .85rem; border-radius: .55rem; border: 1px solid var(--line-strong); background: var(--carbon); color: var(--text); font: 400 .95rem var(--sans); }
+  input::placeholder, textarea::placeholder { color: #7488a3; }
+  input:focus, textarea:focus { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
+  fieldset { border: 0; padding: 0; margin: 1.1rem 0; }
+  .opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .opts label { margin: 0; text-transform: none; letter-spacing: 0; }
+  .opts input { position: absolute; opacity: 0; }
+  .opts span { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 .9rem; border-radius: 99px; border: 1px solid var(--line-strong); font: 500 .84rem var(--sans); color: var(--text2); cursor: pointer; transition: all .15s; }
+  .opts input:checked + span { background: rgba(96,165,250,.16); border-color: var(--ice); color: var(--text); }
+  .opts input:focus-visible + span { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .form .send { margin-top: 1.1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .form .send small { font: 500 .7rem/1.5 var(--mono); color: var(--text3); flex: 1; min-width: 12rem; }
+  .ok { display: none; margin-top: 1rem; padding: .9rem 1rem; border: 1px solid rgba(52,211,153,.4); border-radius: .6rem; background: rgba(52,211,153,.08); color: var(--text); font-size: .9rem; }
+  .ok.on { display: block; }
+
+  /* ---------- footer ---------- */
+  .quests { border-top: 1px solid var(--line); background: var(--carbon); }
+  .quests-in { display: grid; grid-template-columns: auto 1fr 1fr; gap: 1.2rem; align-items: stretch; padding-block: 2rem; }
+  .quests h3 { align-self: center; font: 400 .74rem/1.6 var(--pixel); letter-spacing: .1em; color: var(--amber); text-transform: uppercase; max-width: 8rem; }
+  .quest { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border: 1px dashed var(--line-strong); border-radius: .9rem; text-decoration: none; transition: border-color .15s, background .15s; }
+  .quest:hover { border-color: var(--cyan); background: rgba(56,189,248,.06); }
+  .quest img { width: 3rem; height: 3rem; border-radius: 50%; border: 2px solid rgba(96,165,250,.5); flex: none; object-fit: cover; }
+  .quest b { display: block; font-size: 1rem; }
+  .quest span { font-size: .84rem; color: var(--text2); }
+  .foot { padding-block: 1.3rem 2rem; border-top: 1px solid var(--line); background: var(--void); }
+  .foot .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .72rem var(--mono); color: var(--text3); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    .nav-links, .stage { display: none; } .nav .btn { margin-left: auto; }
+    .cover-grid, .work, .duo, .brief-grid { grid-template-columns: 1fr; }
+    .proof-in { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; padding-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .plan { grid-template-columns: 1fr; } .plan::before { display: none; }
+    .hangar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quests-in { grid-template-columns: 1fr; } .quests h3 { max-width: none; }
+  }
+  @media (max-width: 560px) {
+    .masthead span:last-child { display: none; }
+    .hangar { grid-template-columns: 1fr; }
+    .f2 { grid-template-columns: 1fr; }
+    .sec-head { grid-template-columns: 1fr; } .sec-head .deck { grid-column: 1; } .folio { grid-row: auto; font-size: 3.2rem; }
+    .post { grid-template-columns: 1fr; gap: .2rem; }
+    .scene { aspect-ratio: 4 / 4.2; }
+    .brand span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#cover">Skip to content</a>
+
+<!-- NAV: one persistent primary action + a stage tracker (the funnel made visible) -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#cover"><img src="../src/assets/rocket-puncher-avatar.svg" alt=""><span>rocketpuncher1000 / README</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#proof">Proof</a><a href="#method">Method</a><a href="#work">Work</a><a href="#hangar">Tools</a><a href="#notes">Writing</a>
+    </nav>
+    <div class="stage" aria-hidden="true"><span>Stage <b id="stageNo">01</b> / 07 · <b id="stageName">Hook</b></span><i id="stageBar"></i></div>
+    <a class="btn btn-go" href="#brief">Send a brief</a>
+  </div>
+</header>
+
+<main>
+<!-- 01 · HOOK -->
+<section class="dark grid cover" id="cover" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="masthead"><span><b>The Rocket Puncher Review</b> · Issue 01 · Dec 2026</span><span>System analysis · QA · Product delivery</span></div>
+    <div class="cover-grid">
+      <div>
+        <p class="chip"><span class="dot"></span> Open for comms · Cagayan de Oro, PH</p>
+        <h1 id="h1">Turning validated workflows into <em>buildable</em> product systems.</h1>
+        <p class="lede"><strong>I’m Christine Mosqueda, a System Analyst.</strong> I map how people actually work, turn what I learn into product requirements, and test what gets built.</p>
+        <div class="cta-row">
+          <a class="btn btn-go" href="#brief">Send a mission brief →</a>
+          <a class="btn btn-ghost" href="../public/docu/Christine-Mosqueda_resume.pdf">Download résumé</a>
+        </div>
+        <p class="cta-note"><span>●</span> 60-second read: proof ↓ method ↓ work ↓ brief</p>
+      </div>
+      <div class="scene" role="img" aria-label="Pixel-art scene of a ringed planet with a small rocket flying past">
+        <canvas id="scene"></canvas>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <div class="hud">Sector 01<br><b>SYS.ANALYST</b> online</div>
+        <div class="inside">
+          <p>INSIDE THIS ISSUE</p>
+          <ul>
+            <li><span>02</span>77.95 SUS: the QuickEase case study</li>
+            <li><span>05</span>4 tools you can download today</li>
+            <li><span>06</span>Field notes on QA &amp; product thinking</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · PROOF -->
+<section class="proof" id="proof" aria-label="Proof">
+  <div class="wrap proof-in">
+    <div class="stat"><span class="lab">Usability · SUS</span><span class="num">77.95<small>/100</small></span><p class="what">Score our team earned on the System Usability Scale.</p><div class="xp" style="--v:77.95%"></div><p class="src">QuickEase 2.0 · QA Lead</p></div>
+    <div class="stat"><span class="lab">Reliability</span><span class="num">98.2<small>%</small></span><p class="what">Reliability result on an AI study helper.</p><div class="xp" style="--v:98.2%"></div><p class="src">QuickEase 2.0 · QA Lead</p></div>
+    <div class="stat"><span class="lab">Bottlenecks cleared</span><span class="num">4</span><p class="what">Usability bottlenecks resolved in the AI feedback loop.</p><div class="xp amber" style="--v:100%"></div><p class="src">QuickEase 2.0 · QA Lead</p></div>
+    <div class="stat"><span class="lab">Tools shipped</span><span class="num">4</span><p class="what">Wyzard, NotiBai, Captix and herdr-always-open.</p><div class="xp amber" style="--v:100%"></div><p class="src">Self-initiated builds</p></div>
+  </div>
+</section>
+
+<!-- 03 · METHOD -->
+<section class="paper pad" id="method" aria-labelledby="h-method">
+  <div class="wrap">
+    <header class="sec-head"><span class="folio" aria-hidden="true">03</span><div><p class="kicker">Flight plan</p><h2 id="h-method">From fuzzy problem to <em>buildable</em> system</h2></div><p class="deck">Three steps I run on every project, with a concrete hand-off at the end of each.</p></header>
+    <ol class="plan" style="list-style:none;margin:0;padding:0">
+      <li class="step"><div class="badge" aria-hidden="true">01</div><p class="meta">Discover</p><h3>Discover the real workflow</h3><p>I learn how users, stakeholders, and operations work today, then validate the constraints, pain points, and success criteria before recommending a solution.</p><div class="out"><span>You get</span><i class="chip">Research notes</i><i class="chip">Workflow map</i><i class="chip">Validated problem</i></div></li>
+      <li class="step"><div class="badge" aria-hidden="true">02</div><p class="meta">Define</p><h3>Define a buildable system</h3><p>I translate validated needs into user flows, functional requirements, system behavior, and technical documentation that align product and engineering teams.</p><div class="out"><span>You get</span><i class="chip">User flows</i><i class="chip">Requirements</i><i class="chip">System blueprint</i></div></li>
+      <li class="step"><div class="badge" aria-hidden="true">03</div><p class="meta">Validate</p><h3>Validate what ships</h3><p>I support implementation with test scenarios, QA artifacts, demos, and documentation to verify that the delivered experience still meets the validated need.</p><div class="out"><span>You get</span><i class="chip">Test scenarios</i><i class="chip">QA findings</i><i class="chip">Delivery notes</i></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 04 · WORK -->
+<section class="paper pad" id="work" style="padding-top:0" aria-labelledby="h-work">
+  <div class="wrap">
+    <header class="sec-head"><span class="folio" aria-hidden="true">04</span><div><p class="kicker">Cover stories</p><h2 id="h-work">Selected <em>work</em></h2></div><p class="deck">One flagship case study, three supporting builds. Each links to the full write-up.</p></header>
+    <div class="work">
+      <article class="cover-story">
+        <span class="tag">Flagship case study</span>
+        <h3>QuickEase 2.0</h3>
+        <p class="role">QA Lead &amp; Product Research Support · EdTech • AI Validation</p>
+        <p class="desc">I led quality validation for an AI study helper. Our team scored 77.95 on the System Usability Scale and resolved four usability bottlenecks in the AI feedback loop.</p>
+        <div class="mini"><div><b>77.95</b><span>SUS score</span></div><div><b>98.2%</b><span>Reliability</span></div><div><b>ISO 25010</b><span>QA framework</span></div></div>
+        <a class="btn btn-ghost go" href="https://rocketpuncher.vercel.app/projects/featured-quickease">Read the case study →</a>
+      </article>
+      <div class="stories">
+        <a class="story" href="https://rocketpuncher.vercel.app/projects/wyzard-the-reflowable-interactive-ebook-editorial-wysiwyg-designer"><div class="top"><span>Product Designer &amp; Full-stack</span><span class="chip">In progress</span></div><h3>Wyzard <span class="arrow">↗</span></h3><p>I built a visual editor for responsive layouts and interactive ebooks. Designers can preview a layout across screen sizes and export it to the web or EPUB.</p></a>
+        <a class="story" href="https://rocketpuncher.vercel.app/projects/portfolio-cms"><div class="top"><span>Product Designer &amp; Full-stack</span><span class="chip">Live</span></div><h3>Portfolio Custom CMS <span class="arrow">↗</span></h3><p>I built an editor that lets me publish Markdown articles and projects through GitHub and Vercel without editing the site by hand.</p></a>
+        <a class="story" href="https://rocketpuncher.vercel.app/projects/herdr-always-open"><div class="top"><span>Product Owner &amp; Developer</span><span class="chip">Completed</span></div><h3>herdr-always-open <span class="arrow">↗</span></h3><p>I built a tiny background daemon in Go that allows agent sessions to survive in Herdr desktop after a shutdown.</p></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · HANGAR -->
+<section class="dark grid pad" id="hangar" aria-labelledby="h-hangar">
+  <div class="wrap">
+    <header class="sec-head"><span class="folio" aria-hidden="true">05</span><div><p class="kicker">The hangar</p><h2 id="h-hangar">Tools I built, <em>ready to download</em></h2></div><p class="deck">Proof that I ship: every one of these is installable today.</p></header>
+    <div class="hangar">
+      <article class="craft"><div class="shot"><img src="../public/tools/wyzard.webp" alt="The Wyzard editor showing a magazine-style page next to the block library and inspector." loading="lazy"></div><div class="body"><div class="row"><h3>Wyzard</h3><span class="st">In progress</span></div><span class="plat">Web · Browser extension</span><p>A free, local-first visual studio for e-books, comics and editorial publications. Export to Web, EPUB 3, PDF and CBZ.</p><div class="acts"><a href="https://github.com/rocketpuncher1000/wyzard/releases/latest">Download</a><a href="https://rocketpuncher.vercel.app/projects/wyzard-the-reflowable-interactive-ebook-editorial-wysiwyg-designer">Case study</a></div></div></article>
+      <article class="craft"><div class="shot"><img src="../public/tools/notibai.webp" alt="The NotiBai widget listing review requests, mentions and assignments, grouped by why each needs attention." loading="lazy"></div><div class="body"><div class="row"><h3>NotiBai</h3><span class="st">Pilot</span></div><span class="plat">Windows</span><p>A small always-on-top widget that ranks your GitHub reviews, mentions and assignments by the projects you have cloned and the branch you are on.</p><div class="acts"><a href="https://rocketpuncher1000.github.io/notibai/">Website</a><a href="https://github.com/rocketpuncher1000/notibai/releases/latest">Download</a></div></div></article>
+      <article class="craft"><div class="shot"><img src="../public/tools/captix.webp" alt="Captix showing a recorded bug with its steps to reproduce, diagnostics and a failed network request." loading="lazy"></div><div class="body"><div class="row"><h3>Captix</h3><span class="st">Early release</span></div><span class="plat">Windows 10/11 · Chrome, Edge &amp; Brave</span><p>A local-first QA documentation companion. Turns manual bug reports into Markdown, GitHub Issues, Notion pages, Google Docs and Playwright drafts.</p><div class="acts"><a href="https://github.com/rocketpuncher1000/captix-releases/releases/latest">Download</a><a href="https://rocketpuncher1000.github.io/captix-releases/">Website</a></div></div></article>
+      <article class="craft"><div class="shot"><img src="../public/tools/herdr.webp" alt="Four terminal panes before a reboot and the same four panes after it, with the Claude Code and Codex sessions resumed automatically." loading="lazy"></div><div class="body"><div class="row"><h3>herdr-always-open</h3><span class="st live">Stable</span></div><span class="plat">Windows (Go) · Linux</span><p>Reboot your PC and every Herdr pane comes back running what it was running, including the exact Claude Code and Codex conversations.</p><div class="acts"><a href="https://github.com/rocketpuncher1000/herdr-always-open">Source</a><a href="https://rocketpuncher.vercel.app/projects/herdr-always-open">Case study</a></div></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · NOTES + LOG -->
+<section class="paper pad" id="notes" aria-labelledby="h-notes">
+  <div class="wrap">
+    <header class="sec-head"><span class="folio" aria-hidden="true">06</span><div><p class="kicker">Field notes &amp; flight log</p><h2 id="h-notes">How I think, and <em>where I’ve worked</em></h2></div></header>
+    <div class="duo">
+      <div>
+        <h3 class="sub">Writing</h3>
+        <a class="post" href="https://rocketpuncher.vercel.app/blogs/dependency-is-how-big-companies-win-us-over"><time datetime="2026-12-14">14 Dec 2026</time><div><h4>Dependency is how big companies win us over</h4><span>Bisaya nga Editorial · 2 min read</span></div></a>
+        <a class="post" href="https://rocketpuncher.vercel.app/blogs/agentic-dev-on-an-android-tablet"><time datetime="2026-11-06">06 Nov 2026</time><div><h4>Agentic Dev on an Android Tablet: Because My Laptop Was Busy</h4><span>Developer Workflows &amp; Notes · 6 min read</span></div></a>
+        <a class="post" href="https://rocketpuncher.vercel.app/blogs/the-monetization-paradox"><time datetime="2026-09-23">23 Sep 2026</time><div><h4>The Monetization Paradox: Why Users Chase Discord While Meta Chases Users</h4><span>Product Strategy &amp; Value · 6 min read</span></div></a>
+        <a class="post" href="https://rocketpuncher.vercel.app/blogs/how-to-test-without-test-cases"><time datetime="2026-07-03">03 Jul 2026</time><div><h4>How To Test Without Test Cases</h4><span>QA Methodology · 5 min read</span></div></a>
+      </div>
+      <div>
+        <h3 class="sub">Flight log</h3>
+        <ul class="log">
+          <li><b>Product Systems Analyst (AI Automation &amp; Documentation)</b><small>AdaptiveHub · Jul 2026 — Present</small></li>
+          <li><b>Creatives and Product Support Associate</b><small>AdaptiveHub · May — Jul 2026</small></li>
+          <li><b>Layout Artist &amp; QA Intern</b><small>CK Children’s Publishing &amp; Printing · Feb — Apr 2026</small></li>
+          <li><b>Team Lead • QA Lead, QuickEase 2.0 capstone</b><small>USTP · Mar 2025 — Jan 2026</small></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · CONVERT -->
+<section class="dark grid brief pad" id="brief" aria-labelledby="h-brief">
+  <div class="wrap brief-grid">
+    <div>
+      <p class="kicker">Stage 07 · Your move</p>
+      <h2 id="h-brief">Got a messy workflow? <em>Send a brief.</em></h2>
+      <p class="lede">Tell me what you’re building and where it’s stuck. I’ll come back with questions, or a clear next step.</p>
+      <div class="direct">
+        <a href="mailto:mosqueda.christinereisa04@gmail.com">mosqueda.christinereisa04@gmail.com <span>Email</span></a>
+        <a href="https://www.linkedin.com/in/christine-mosqueda-ba202b333/">Christine Mosqueda <span>LinkedIn</span></a>
+        <a href="../public/docu/Christine-Mosqueda_resume.pdf">Résumé / CV <span>PDF</span></a>
+      </div>
+    </div>
+    <form class="form" id="briefForm" novalidate>
+      <div class="head"><b>Mission brief</b><span>2 min · no account needed</span></div>
+      <div class="f2">
+        <div><label for="n">Name</label><input id="n" name="name" type="text" autocomplete="name" placeholder="Ada Lovelace" required></div>
+        <div><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div>
+      </div>
+      <fieldset><legend>I need help with</legend>
+        <div class="opts">
+          <label><input type="radio" name="need" value="Discovery" checked><span>Workflow discovery</span></label>
+          <label><input type="radio" name="need" value="Requirements"><span>Requirements &amp; system design</span></label>
+          <label><input type="radio" name="need" value="QA"><span>QA &amp; delivery support</span></label>
+          <label><input type="radio" name="need" value="Hello"><span>Just saying hi</span></label>
+        </div>
+      </fieldset>
+      <label for="m">What’s the situation?</label>
+      <textarea id="m" name="message" rows="4" placeholder="A few lines is plenty: the product, the team, what’s blocking you." required></textarea>
+      <div class="send"><button class="btn btn-go" type="submit">Open email draft →</button><small>Opens a draft in your email app, same as the live site.</small></div>
+      <p class="ok" id="ok" role="status">Brief ready. In the real build this opens your email app with the draft filled in.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- SIDE QUESTS: the game + art, deliberately after the CTA -->
+<aside class="quests" aria-label="Side quests">
+  <div class="wrap quests-in">
+    <h3>Side<br>quests</h3>
+    <a class="quest" href="https://rocketpuncher.vercel.app/rocket-puncher"><img src="../src/assets/rocket-puncher-avatar.svg" alt=""><div><b>Play Rocket Puncher</b><span>Explore the flight deck as a playable pixel station.</span></div></a>
+    <a class="quest" href="https://rocketpuncher.vercel.app/art-gallery"><img src="../src/assets/glorious-goat.jpg" alt=""><div><b>Art gallery</b><span>Branding, editorial layouts, illustration, and motion.</span></div></a>
+  </div>
+</aside>
+<footer class="foot"><div class="wrap"><span>© 2026 Christine Mosqueda · Rocket Puncher</span><span>Prototype · Mission Brief v1</span></div></footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---- stage tracker: the funnel, made visible ---- */
+  const stages = [['cover','Hook'],['proof','Proof'],['method','Method'],['work','Work'],['hangar','Tools'],['notes','Writing'],['brief','Brief']];
+  const no = document.getElementById('stageNo'), nm = document.getElementById('stageName'), bar = document.getElementById('stageBar');
+  const links = [...document.querySelectorAll('.nav-links a')];
+  function update() {
+    const mark = innerHeight * .35;
+    let i = 0;
+    stages.forEach(([id], k) => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= mark) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = stages.length - 1;
+    no.textContent = String(i + 1).padStart(2, '0'); nm.textContent = stages[i][1];
+    bar.style.setProperty('--p', ((i + 1) / stages.length * 100) + '%');
+    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + stages[i][0]));
+  }
+  addEventListener('scroll', () => requestAnimationFrame(update), { passive: true }); update();
+
+  /* ---- form (prototype: shows the confirmation state) ---- */
+  document.getElementById('briefForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    document.getElementById('ok').classList.add('on');
+  });
+
+  /* ---- pixel space scene (same palette + ship sprite as src/components/PixelSpace.tsx) ---- */
+  const cv = document.getElementById('scene'), ctx = cv.getContext('2d');
+  const W = 192, H = 132; cv.width = W; cv.height = H;
+  const STAR = ['#386293', '#6998c8', '#b6d9ff'];
+  const PLANET = ['#101f43', '#19345e', '#244a77', '#366798', '#5284b2', '#78a5cb'];
+  const RING = ['#527da7', '#375c85', '#253d65'], RS = [1.36, 1.64, 1.78];
+  const SHIP = ['     00       ','    0110      ','  001222100   ','0112224422210 ','13324442222210','0111222221100 ','  001111100   ','    0010      '];
+  const SC = ['#20457e', '#528ee6', '#b6d9ff', '#36c0ef', '#e4f2ff'];
+  const stars = Array.from({ length: 80 }, (_, i) => ({ x: Math.floor(((i * .618034 + .03) % 1) * W), y: Math.floor(((i * .414214 + .11) % 1) * H), l: i % 3 }));
+  const PX = 128, PY = 52, PR = 24;
+  const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  function rings(a0, a1) {
+    const tilt = -.42;
+    RS.forEach((s, k) => { for (let a = a0; a <= a1; a += .7 / (PR * s)) {
+      const u = Math.cos(a) * PR * s, v = Math.sin(a) * PR * s * .31;
+      px(PX + u * Math.cos(tilt) - v * Math.sin(tilt), PY + u * Math.sin(tilt) + v * Math.cos(tilt), RING[k]);
+    } });
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach((s, i) => { const tw = (Math.floor(t * (.6 + s.l * .4) + i) % 5) === 0; px(s.x, s.y, STAR[tw ? Math.min(2, s.l + 1) : s.l]); });
+    rings(Math.PI, Math.PI * 2);
+    for (let y = -PR; y <= PR; y++) for (let x = -PR; x <= PR; x++) {
+      const d = Math.hypot(x, y); if (d > PR) continue;
+      const lit = (-x * .55 - y * .65) / PR, edge = Math.pow(d / PR, 3);
+      const band = Math.sin(y * .35 + x * .05) * .12;
+      px(PX + x, PY + y, PLANET[Math.max(0, Math.min(5, Math.round((lit + 1) / 2 * 5 + band * 5 - edge * 1.3)))]);
+    }
+    rings(0, Math.PI);
+    const sx = ((t * 9) % (W + 60)) - 30, sy = 100 - Math.sin(t * .5) * 8 - (sx / W) * 38;
+    for (let k = 1; k < 16; k++) px(sx - k * 1.4, sy + 4 + k * .35, k < 6 ? '#2b6db2' : '#1b4170');
+    SHIP.forEach((row, ry) => [...row].forEach((ch, rx) => { if (ch !== ' ') px(sx + rx - 7, sy + ry - 4, SC[+ch]); }));
+  }
+  let raf, visible = true;
+  const loop = ms => { if (visible && !reduce.matches) draw(ms / 1000); raf = requestAnimationFrame(loop); };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
+  draw(7); reduce.matches || (raf = requestAnimationFrame(loop));
+  reduce.addEventListener('change', () => { if (reduce.matches) draw(7); });
+})();
+</script>
+</body>
+</html>

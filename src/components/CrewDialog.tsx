@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
-import { crewSeed, crewTint } from "../game/crew";
+import { crewSeed, crewSuit } from "../game/crew";
 import { drawAstronaut } from "../game/sprites";
 import { personas } from "../data/identity";
 import { GITHUB_LOGIN, loadProfile, type Crew, type CrewMember, type GithubProfile, type Relation } from "../lib/githubCrew";
@@ -19,7 +19,7 @@ function Sprite({ member }: { member?: CrewMember }) {
     ctx.clearRect(0, 0, 20, 26);
     drawAstronaut(ctx, {
       x: 10, y: 24, facing: 1, moving: false, grounded: true, jetpacking: false, animPhase: 0,
-      tint: member && crewTint({ relation: member.relation, seed: crewSeed(member.login) }),
+      suit: member ? crewSuit({ seed: crewSeed(member.login) }) : "pilot",
     }, 0);
   }, [member]);
   return <canvas ref={canvas} className="crew-sprite" width={20} height={26} aria-hidden="true" />;
