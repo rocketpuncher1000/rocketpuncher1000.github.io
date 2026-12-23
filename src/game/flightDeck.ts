@@ -217,7 +217,8 @@ export function stepPilot(pilot: Pilot, input: Point, dt: number) {
   pilot.y += distanceY;
 
   const distance = Math.hypot(distanceX, distanceY);
-  pilot.stride += distance * 10;
+  // Drives the leg frames and 1px bob; any faster and they alias against the frame rate and flicker.
+  pilot.stride += distance * 4;
   pilot.moving = distance > .001;
   pilot.boost = Math.max(0, pilot.boost - dt);
   pilot.cooldown = Math.max(0, pilot.cooldown - dt);

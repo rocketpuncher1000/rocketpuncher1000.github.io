@@ -23,18 +23,27 @@ const directions = [
 type Direction = (typeof directions)[number];
 type Selection = NonNullable<ReturnType<typeof exhibitAt>>;
 type Route = { points: Point[]; exhibit?: Selection; idle: number };
-type Touch = { start: Point; point: Point };
+type Touch = { start: Point; point: Point; dragging: boolean };
 const FOLLOW_ZOOM = 1;
 const OVERVIEW_ZOOM = .51;
 const MIN_ZOOM = .42;
 const MAX_ZOOM = 2.1;
 const PILOT_CAMERA_HEIGHT = 13;
 const NEAR_PILL_DISTANCE = 1.7;
+// How far dragging can carry the view: the ship's extent in canvas pixels.
+const PAN_BOUNDS = { left: -137, right: 563, top: 50, bottom: 470 };
+const MAP_CENTER: Point = { x: 213, y: 248 };
 const LOG_ORDER = EXHIBITS.map((exhibit) => exhibit.id);
 const LOG_DECK = Object.fromEntries(LOG_ORDER.map((id) => [id, (Object.keys(DECKS) as FlightDeckId[]).find((deckId) => id === "aquarium" ? deckId === "bio" : DECKS[deckId].consoles.some((station) => station.id === id))!])) as Record<Exhibit, FlightDeckId>;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
+}
+
+// Keeps the dragged offset from pushing the view's center off the ship.
+function limitPan(view: Camera, base: Point) {
+  view.x = clamp(base.x + view.x, PAN_BOUNDS.left, PAN_BOUNDS.right) - base.x;
+  view.y = clamp(base.y + view.y, PAN_BOUNDS.top, PAN_BOUNDS.bottom) - base.y;
 }
 
 export default function RocketPuncher() {
@@ -143,6 +152,27 @@ export default function RocketPuncher() {
     setPanel(id);
   }, [pause]);
 
+  const cameraBase = useCallback(() => overview.current ? MAP_CENTER : project(pilot.current.x, pilot.current.y, PILOT_CAMERA_HEIGHT), []);
+
+  // Drops any dragged offset so the camera returns to the pilot when they're sent somewhere.
+  const recenter = useCallback(() => {
+    if (overview.current) return;
+    zoomView.current.x = 0;
+    zoomView.current.y = 0;
+  }, []);
+
+  // Moves the view with a drag, given in screen pixels, so the ship stays under the finger or cursor.
+  const panBy = useCallback((dx: number, dy: number) => {
+    const scene = canvas.current;
+    if (!scene || activePanel.current) return;
+    const view = zoomView.current;
+    const scale = scene.width / scene.getBoundingClientRect().width / view.zoom;
+    view.x -= dx * scale;
+    view.y -= dy * scale;
+    limitPan(view, cameraBase());
+    wake.current();
+  }, [cameraBase]);
+
   const zoomAt = useCallback((factor: number, center: Point) => {
     const scene = canvas.current;
     if (!scene || activePanel.current) return;
@@ -154,10 +184,9 @@ export default function RocketPuncher() {
       const anchorX = ((center.x - bounds.left) / bounds.width - .5) * scene.width;
       const anchorY = ((center.y - bounds.top) / bounds.height - .5) * scene.height;
       const offset = 1 / view.zoom - 1 / zoom;
-      const maxX = scene.width * .39 / zoom;
-      const maxY = scene.height * .39 / zoom;
-      view.x = clamp(view.x + anchorX * offset, -maxX, maxX);
-      view.y = clamp(view.y + anchorY * offset, -maxY, maxY);
+      view.x += anchorX * offset;
+      view.y += anchorY * offset;
+      limitPan(view, MAP_CENTER);
     }
     view.zoom = zoom;
     wake.current();
@@ -260,7 +289,15 @@ export default function RocketPuncher() {
         }
       }
       if (!activePanel.current) {
+        const from = project(player.x, player.y);
         stepPilot(player, input, dt);
+        // Carry the camera by the pilot's exact pixel step. Easing toward a moving pilot rounds the two out of sync,
+        // which shakes the sprite by a pixel; the easing below is left for zoom and map transitions.
+        if (!overview.current) {
+          const to = project(player.x, player.y);
+          camera.current.x += to.x - from.x;
+          camera.current.y += to.y - from.y;
+        }
         if (!reducedMotion) stepCrew(npcs.current, player, dt);
       }
 
@@ -276,11 +313,17 @@ export default function RocketPuncher() {
       }
 
       const view = zoomView.current;
-      const aim = overview.current ? { x: 213 + view.x, y: 248 + view.y } : project(player.x, player.y, PILOT_CAMERA_HEIGHT);
-      const blend = reducedMotion || touches.current.size > 1 ? 1 : 1 - Math.exp(-dt * 9);
+      const base = cameraBase();
+      // Whole pixels only, for the same reason the camera steps with the pilot.
+      const aim = { x: base.x + Math.round(view.x), y: base.y + Math.round(view.y) };
+      const dragging = [...touches.current.values()].some((touch) => touch.dragging);
+      const blend = reducedMotion || dragging ? 1 : 1 - Math.exp(-dt * 9);
       camera.current.x += (aim.x - camera.current.x) * blend;
       camera.current.y += (aim.y - camera.current.y) * blend;
       camera.current.zoom += (view.zoom - camera.current.zoom) * blend;
+      // Land on the exact target so a leftover fraction can't flip the renderer's rounding.
+      if (Math.abs(aim.x - camera.current.x) < .05) camera.current.x = aim.x;
+      if (Math.abs(aim.y - camera.current.y) < .05) camera.current.y = aim.y;
       const destination = route.current?.points.at(-1) ?? null;
       render({ pilot: player, camera: camera.current, near: next, visited: visited.current, elapsed, target: destination, reduceMotion: reducedMotion, crew: npcs.current });
       placePills(player);
@@ -314,6 +357,7 @@ export default function RocketPuncher() {
       if (direction) {
         event.preventDefault();
         route.current = null;
+        if (!event.repeat) recenter();
         held.current.set(key, direction);
         schedule();
       } else if (!target?.closest("a, button") && (key === "enter" || key === "e" || key === " ")) {
@@ -357,15 +401,18 @@ export default function RocketPuncher() {
       window.removeEventListener("blur", pauseMovement);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [openCrew, openPanel, reducedMotion, zoomAt]);
+  }, [cameraBase, openCrew, openPanel, recenter, reducedMotion, zoomAt]);
 
   function startTouch(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (!touches.current.size) suppressClick.current = false;
-    if (event.pointerType !== "touch") return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
     const point = { x: event.clientX, y: event.clientY };
-    touches.current.set(event.pointerId, { start: point, point });
+    touches.current.set(event.pointerId, { start: point, point, dragging: false });
     event.currentTarget.setPointerCapture(event.pointerId);
-    if (touches.current.size > 1) suppressClick.current = true;
+    if (touches.current.size > 1) {
+      suppressClick.current = true;
+      touches.current.forEach((touch) => { touch.dragging = true; });
+    }
   }
 
   function moveTouch(event: ReactPointerEvent<HTMLCanvasElement>) {
@@ -373,8 +420,18 @@ export default function RocketPuncher() {
     if (!touch) return;
     const [first, second] = touches.current.values();
     const before = second ? Math.hypot(first.point.x - second.point.x, first.point.y - second.point.y) : 0;
+    const last = touch.point;
     touch.point = { x: event.clientX, y: event.clientY };
-    if (Math.hypot(touch.point.x - touch.start.x, touch.point.y - touch.start.y) > 12) suppressClick.current = true;
+    // A little wobble is still a click or tap; past that it's a drag.
+    const slop = event.pointerType === "mouse" ? 5 : 12;
+    if (!touch.dragging && Math.hypot(touch.point.x - touch.start.x, touch.point.y - touch.start.y) > slop) {
+      touch.dragging = true;
+      suppressClick.current = true;
+    }
+    if (!touch.dragging) return;
+    // With two fingers the view follows their midpoint, which moves half as far as the one finger did.
+    const share = second ? .5 : 1;
+    panBy((touch.point.x - last.x) * share, (touch.point.y - last.y) * share);
     if (before < 8 || !second) return;
     const after = Math.hypot(first.point.x - second.point.x, first.point.y - second.point.y);
     if (after < 8) return;
@@ -409,6 +466,7 @@ export default function RocketPuncher() {
     held.current.clear();
     stopPilot(pilot.current);
     route.current = points.length ? { points, exhibit, idle: 0 } : null;
+    recenter();
     wake.current();
   }
 
@@ -436,6 +494,7 @@ export default function RocketPuncher() {
     held.current.clear();
     stopPilot(pilot.current);
     route.current = points.length ? { points, exhibit, idle: 0 } : null;
+    recenter();
     wake.current();
   }
 
@@ -522,7 +581,7 @@ export default function RocketPuncher() {
               if (event.pointerType === "mouse") {
                 const scene = event.currentTarget;
                 const login = loginAt(scene, scenePoint(scene, event.clientX, event.clientY));
-                scene.style.cursor = login ? "pointer" : "";
+                scene.style.cursor = touches.current.get(event.pointerId)?.dragging ? "grabbing" : login ? "pointer" : "";
                 if ((login ?? null) !== hoverLogin.current) {
                   hoverLogin.current = login ?? null;
                   wake.current();
@@ -535,7 +594,10 @@ export default function RocketPuncher() {
                 wake.current();
               }
             }}
-            onPointerUp={endTouch}
+            onPointerUp={(event) => {
+              endTouch(event);
+              event.currentTarget.style.cursor = "";
+            }}
             onPointerCancel={endTouch}
             onLostPointerCapture={endTouch}
             onClick={(event) => {
@@ -585,7 +647,7 @@ export default function RocketPuncher() {
           </div>
         </div>
       </div>
-      <p id="flight-deck-controls" className="sr-only">Scroll or pinch to zoom. Tap or click to move, or select a character to see their ID card. WASD or arrows move, Space jumps, and Enter opens a nearby terminal or crew ID. The Crew button lists everyone.</p>
+      <p id="flight-deck-controls" className="sr-only">Drag to look around. Scroll or pinch to zoom. Tap or click to move, or select a character to see their ID card. WASD or arrows move, Space jumps, and Enter opens a nearby terminal or crew ID. The Crew button lists everyone.</p>
 
       <dialog
         ref={dialog}
