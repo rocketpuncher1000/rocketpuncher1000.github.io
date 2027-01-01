@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Loader2, Plus, RefreshCw, RotateCcw, S
 import CoverImageInput from "./CoverImageInput";
 import { thumbnailImageUrl } from "../lib/mediaUpload";
 
-// Editor for the public "Tools" carousel. The whole list is one file (src/data/tools.json) and is saved
+// Editor for the public Projects carousel. The whole list is one file (src/data/tools.json) and is saved
 // as a single commit, so reordering, editing and deleting all go through the same Save button.
 
 type LinkKind = "download" | "site" | "source";
@@ -81,7 +81,7 @@ export default function ToolsManager({ onDirtyChange }: { onDirtyChange?: (dirty
       const data = await call("GET");
       apply(data.tools, data.sha);
     } catch (failure) {
-      setNotice({ kind: "error", text: failure instanceof Error ? failure.message : "Could not load the tools." });
+      setNotice({ kind: "error", text: failure instanceof Error ? failure.message : "Could not load the project cards." });
     } finally {
       setLoading(false);
     }
@@ -118,7 +118,7 @@ export default function ToolsManager({ onDirtyChange }: { onDirtyChange?: (dirty
       return copy;
     });
   const remove = (row: Row) => {
-    if (!window.confirm(`Remove ${row.tool.name || "this tool"} from the portfolio? You can still discard before saving.`)) return;
+    if (!window.confirm(`Remove ${row.tool.name || "this project"} from the portfolio? You can still discard before saving.`)) return;
     setRows((list) => list.filter((item) => item.key !== row.key));
   };
   const add = () => setRows((list) => [...list, { key: nextKey(), tool: blank(), open: true }]);
@@ -174,9 +174,9 @@ export default function ToolsManager({ onDirtyChange }: { onDirtyChange?: (dirty
     <section className="art-mgr tools-mgr" aria-labelledby="tools-mgr-title">
       <header className="art-mgr-head">
         <div>
-          <h2 id="tools-mgr-title">Tools</h2>
+          <h2 id="tools-mgr-title">Project cards</h2>
           <p className="github-muted">
-            The cards in the Tools carousel on your portfolio, in the order shown here. Saving commits one change to
+            The cards in the Projects section of your portfolio, in the order shown here. Saving commits one change to
             <code> src/data/tools.json</code>.
           </p>
         </div>
@@ -185,7 +185,7 @@ export default function ToolsManager({ onDirtyChange }: { onDirtyChange?: (dirty
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} aria-hidden="true" /> Refresh
           </button>
           <button type="button" className="github-btn-primary" onClick={add} disabled={loading || rows.length >= 12}>
-            <Plus size={14} aria-hidden="true" /> Add tool
+            <Plus size={14} aria-hidden="true" /> Add project
           </button>
         </div>
       </header>
@@ -198,9 +198,9 @@ export default function ToolsManager({ onDirtyChange }: { onDirtyChange?: (dirty
       )}
 
       {loading ? (
-        <p className="github-muted"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading tools…</p>
+        <p className="github-muted"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading project cards…</p>
       ) : rows.length === 0 ? (
-        <p className="github-muted">No tools yet. Add one to show the Tools section.</p>
+        <p className="github-muted">No project cards yet. Add one to show the Projects section.</p>
       ) : (
         <ol className="tools-mgr-list">
           {rows.map((row, index) => {
@@ -212,15 +212,15 @@ export default function ToolsManager({ onDirtyChange }: { onDirtyChange?: (dirty
                   <button type="button" className="tools-mgr-toggle" onClick={() => toggle(row.key)} aria-expanded={row.open} aria-controls={id}>
                     {tool.image ? <img src={tool.image} alt="" className="tools-mgr-thumb" /> : <span className="tools-mgr-thumb tools-mgr-thumb-empty" aria-hidden="true" />}
                     <span className="tools-mgr-title">
-                      <strong>{tool.name || "Untitled tool"}</strong>
+                      <strong>{tool.name || "Untitled project"}</strong>
                       <span>{[tool.platform, tool.status].filter(Boolean).join(" · ") || "No details yet"}</span>
                     </span>
                     <ChevronDown size={16} className="tools-mgr-chevron" aria-hidden="true" />
                   </button>
                   <div className="tools-mgr-row-actions">
-                    <button type="button" className="art-icon-btn tools-mgr-neutral" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Move ${tool.name || "tool"} up`}><ArrowUp size={16} aria-hidden="true" /></button>
-                    <button type="button" className="art-icon-btn tools-mgr-neutral" onClick={() => move(index, 1)} disabled={index === rows.length - 1} aria-label={`Move ${tool.name || "tool"} down`}><ArrowDown size={16} aria-hidden="true" /></button>
-                    <button type="button" className="art-icon-btn" onClick={() => remove(row)} aria-label={`Remove ${tool.name || "tool"}`}><Trash2 size={16} aria-hidden="true" /></button>
+                    <button type="button" className="art-icon-btn tools-mgr-neutral" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`Move ${tool.name || "project"} up`}><ArrowUp size={16} aria-hidden="true" /></button>
+                    <button type="button" className="art-icon-btn tools-mgr-neutral" onClick={() => move(index, 1)} disabled={index === rows.length - 1} aria-label={`Move ${tool.name || "project"} down`}><ArrowDown size={16} aria-hidden="true" /></button>
+                    <button type="button" className="art-icon-btn" onClick={() => remove(row)} aria-label={`Remove ${tool.name || "project"}`}><Trash2 size={16} aria-hidden="true" /></button>
                   </div>
                 </div>
 
@@ -248,7 +248,7 @@ export default function ToolsManager({ onDirtyChange }: { onDirtyChange?: (dirty
                         <input className="studio-input" value={tool.status} maxLength={30} onChange={(event) => patch(row.key, { status: event.target.value })} />
                       </label>
                       <label className="studio-field studio-field-span">
-                        <span className="studio-label">Case study <em>optional: links the card to a project write-up and hides it from Selected work</em></span>
+                        <span className="studio-label">Case study <em>optional: links the card to a project write-up</em></span>
                         <input className="studio-input studio-mono-input" list="tools-mgr-projects" value={tool.caseStudy ?? ""} spellCheck={false} placeholder="project slug" onChange={(event) => patch(row.key, { caseStudy: event.target.value.trim() || null })} />
                       </label>
                       <div className="studio-field studio-field-span">

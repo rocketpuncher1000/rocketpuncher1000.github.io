@@ -691,7 +691,7 @@ export default function Studio() {
   };
 
   const leaveArt = () => !artDirtyRef.current || window.confirm("You have unsaved art gallery changes. Leave without saving them?");
-  const leaveTools = () => !toolsDirtyRef.current || window.confirm("You have unsaved tools changes. Leave without saving them?");
+  const leaveTools = () => !toolsDirtyRef.current || window.confirm("You have unsaved project card changes. Leave without saving them?");
   const leaveSpecial = () => (!artView || leaveArt()) && (!toolsView || leaveTools());
 
   const openArt = () => {
@@ -1002,8 +1002,8 @@ export default function Studio() {
   const isExperiences = workspace === "experiences";
   const activeEditor = isBlogs ? editingPost : isProjects ? editingProject : editingExperience;
 
-  const workspaceNoun = isBlogs ? "article" : isProjects ? "project" : "experience";
-  const workspaceTitle = isBlogs ? "articles" : isProjects ? "projects" : "experiences";
+  const workspaceNoun = isBlogs ? "article" : isProjects ? "case study" : "experience";
+  const workspaceTitle = isBlogs ? "articles" : isProjects ? "case studies" : "experiences";
 
   return (
     <main className="app-shell min-h-screen">
@@ -1030,7 +1030,7 @@ export default function Studio() {
               className={`github-tab studio-tab ${isProjects && !artView && !toolsView ? "github-tab-active" : ""}`}
               aria-current={isProjects && !artView && !toolsView ? "page" : undefined}
             >
-              <FolderKanban size={14} /> Projects
+              <FolderKanban size={14} /> Case studies
               <span className="github-badge">{projects.length}</span>
             </button>
             <button
@@ -1053,7 +1053,7 @@ export default function Studio() {
               className={`github-tab studio-tab ${toolsView ? "github-tab-active" : ""}`}
               aria-current={toolsView ? "page" : undefined}
             >
-              <Wrench size={14} /> Tools
+              <Wrench size={14} /> Project cards
             </button>
           </nav>
           <div className="studio-topbar-actions">
@@ -1292,7 +1292,7 @@ export default function Studio() {
                 filteredProjects.length === 0 ? (
                   <EmptyState
                     icon={<FolderKanban size={18} />}
-                    title="No projects found"
+                    title="No case studies found"
                     hint="Try a different search, or pin a new project."
                     action={newEntry}
                     actionLabel="New project"
@@ -1409,7 +1409,7 @@ export default function Studio() {
                     <BriefcaseBusiness size={20} />
                   )}
                 </span>
-                <h2>Select an {workspaceNoun} to edit</h2>
+                <h2>Select {isProjects ? "a" : "an"} {workspaceNoun} to edit</h2>
                 <p className="github-muted">
                   Pick a file on the left, or create a new {workspaceNoun}. Saves commit
                   Markdown directly to <code>main</code>.
@@ -1480,7 +1480,7 @@ export default function Studio() {
                 <Trash2 size={18} />
               </span>
               <h2 id="studio-delete-title">
-                Delete {pendingDelete.type === "blogs" ? "article" : pendingDelete.type === "projects" ? "project" : "experience"}?
+                Delete {pendingDelete.type === "blogs" ? "article" : pendingDelete.type === "projects" ? "case study" : "experience"}?
               </h2>
               <p id="studio-delete-desc">
                 <strong>{pendingDelete.title}</strong>
@@ -1548,7 +1548,7 @@ export default function Studio() {
                     : "Untitled"}
                 </strong>
                 <span>
-                  Your draft {workspace === "blogs" ? "article" : workspace === "projects" ? "project" : "experience"} is
+                  Your draft {workspace === "blogs" ? "article" : workspace === "projects" ? "case study" : "experience"} is
                   not saved yet. Do you want to save it as a draft first?
                   Discarding will lose all your temporary changes.
                 </span>

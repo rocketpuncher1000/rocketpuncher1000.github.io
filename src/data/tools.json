@@ -1,5 +1,34 @@
 [
   {
+    "slug": "fuhnaff-lore",
+    "image": "/tools/fuhnaff-lore.webp",
+    "imageAlt": "The FNAF Lore Archive showing character files as paper folders with polaroid photos, next to a side menu of categories.",
+    "name": "FNAF Lore Archive",
+    "summary": "A fan-made case file of Five Nights at Freddy's lore. Search characters, locations, games and books, pin files to a corkboard, and play minigames like Whack-a-Plush.",
+    "platform": "Web",
+    "status": "Live",
+    "caseStudy": null,
+    "links": [
+      { "label": "Visit site", "kind": "site", "href": "https://fuhnaff-lore.vercel.app", "primary": true },
+      { "label": "Source", "kind": "source", "href": "https://github.com/rocketpuncher1000/fuhnaff-lore" }
+    ]
+  },
+  {
+    "slug": "broomstick-league",
+    "image": "/tools/broomstick-league.webp",
+    "imageAlt": "Broomstick League title art: four pixel-art flyers on broomsticks over a stadium pitch with golden hoops.",
+    "name": "Broomstick League",
+    "summary": "A free pixel-art broom sport inspired by Harry Potter's Quidditch. Pick your house, build a squad and fly for the cup. Unofficial and fan-made.",
+    "platform": "Web · Android",
+    "status": "Playable",
+    "caseStudy": null,
+    "links": [
+      { "label": "Play", "kind": "site", "href": "https://rocketpuncher1000.github.io/broomstick-league/", "primary": true },
+      { "label": "Android app", "kind": "download", "href": "https://github.com/rocketpuncher1000/broomstick-league/releases/latest" },
+      { "label": "Source", "kind": "source", "href": "https://github.com/rocketpuncher1000/broomstick-league" }
+    ]
+  },
+  {
     "slug": "wyzard",
     "image": "/tools/wyzard.webp",
     "imageAlt": "The Wyzard editor showing a magazine-style page next to the block library and inspector.",
@@ -55,6 +84,33 @@
     "links": [
       { "label": "Source", "kind": "source", "href": "https://github.com/rocketpuncher1000/herdr-always-open", "primary": true },
       { "label": "Case study", "kind": "case-study", "href": "/projects/herdr-always-open" }
+    ]
+  },
+  {
+    "slug": "portfolio-cms",
+    "image": "/tools/portfolio-cms.webp",
+    "imageAlt": "The portfolio's private Studio listing articles, with tabs for case studies, project cards and the art gallery.",
+    "name": "Portfolio Custom CMS",
+    "summary": "The private editor behind this site. I write articles and project pages in the browser, and each save goes through GitHub and Vercel with no database.",
+    "platform": "Web",
+    "status": "Live",
+    "caseStudy": "portfolio-cms",
+    "links": [
+      { "label": "Source", "kind": "source", "href": "https://github.com/rocketpuncher1000/rocketpuncher1000.github.io", "primary": true },
+      { "label": "Case study", "kind": "case-study", "href": "/projects/portfolio-cms" }
+    ]
+  },
+  {
+    "slug": "quickease",
+    "image": "/tools/quickease.webp",
+    "imageAlt": "The QuickEase landing page with a friendly robot and the line: Learning has never been easier with QuickEase.",
+    "name": "QuickEase 2.0",
+    "summary": "My college capstone: an AI study helper that turns notes into summaries, flashcards and quizzes. I led QA, and our team scored 77.95 on the System Usability Scale.",
+    "platform": "Web · Android",
+    "status": "Stable",
+    "caseStudy": "featured-quickease",
+    "links": [
+      { "label": "Case study", "kind": "case-study", "href": "/projects/featured-quickease" }
     ]
   }
 ]

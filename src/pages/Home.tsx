@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import ProjectsSection from "../components/ProjectsSection";
-import ToolsSection from "../components/ToolsSection";
 import BlogSection from "../components/BlogSection";
 import ExperienceSection from "../components/ExperienceSection";
 import ArtGallerySection from "../components/ArtGallerySection";
@@ -54,7 +53,8 @@ export default function Home() {
   }, []);
 
   useLayoutEffect(() => {
-    const target = document.getElementById(hash.slice(1));
+    // Tools merged into Projects; keep old /#tools links working.
+    const target = document.getElementById(hash === "#tools" ? "projects" : hash.slice(1));
     if (target) {
       if (navigationType !== "POP" && state?.scroll && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         target.focus({ preventScroll: true });
@@ -93,7 +93,6 @@ export default function Home() {
           <HeroBanner />
           <div className="editorial-container">
             <ProjectsSection />
-            <ToolsSection />
             <BlogSection />
             <ExperienceSection />
             <ArtGallerySection />

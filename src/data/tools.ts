@@ -1,7 +1,7 @@
 import raw from "./tools.json";
 
-// Tools Christine has built and released for other people to use.
-// Edit src/data/tools.json to add a tool or change a link. Internal links start with "/".
+// The cards in the Projects section: personal projects only, never employment work.
+// Edit src/data/tools.json (or Studio > Project cards) to add a project or change a link. Internal links start with "/".
 export type ToolLink = {
   label: string;
   href: string;
@@ -18,12 +18,9 @@ export type Tool = {
   summary: string;
   platform: string;
   status: string;
-  /** Slug of the project case study that tells this tool's story, if there is one. */
+  /** Slug of the project case study that tells its story, if there is one. */
   caseStudy: string | null;
   links: ToolLink[];
 };
 
 export const tools = raw as Tool[];
-
-/** Case studies that belong to a tool are shown under Tools instead of Selected work. */
-export const toolCaseStudySlugs = new Set(tools.flatMap((tool) => (tool.caseStudy ? [tool.caseStudy] : [])));
