@@ -2,7 +2,7 @@ import { useLoaderData, useParams } from "react-router-dom";
 import { getProjectBySlug, getProjectPosition } from "../lib/content";
 import ReadingPage, { ReadingNotFound } from "./ReadingPage";
 
-const back = { to: "/#projects", title: "Back to selected work" };
+const back = { to: "/#projects", title: "Back to projects" };
 
 function projectLink(slug: string | null) {
   const project = getProjectBySlug(slug ?? undefined);

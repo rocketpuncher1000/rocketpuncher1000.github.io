@@ -19,6 +19,10 @@ New articles are saved in `src/content/blogs`; featured projects are saved in `s
    - `CMS_SESSION_SECRET` — a long, randomly generated secret
 3. Deploy this branch. Visit `/studio` and sign in with GitHub.
 
+## Projects section
+
+The **Projects** section on the home page shows the cards in `src/data/tools.json`, edited from the Studio's **Project cards** tab: name, description, thumbnail (800 × 420, in `public/tools` or Cloudinary), links and order. It is for personal projects only, not employment work. The long write-ups live in `src/content/projects` and are edited under **Case studies**; a write-up appears on the home page only when a card names it as its case study.
+
 ## Images (Cloudinary)
 
 Studio uploads go to Cloudinary, so images do not live in Git or Google Drive. Add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to the Vercel project (Production) and redeploy. The browser never sees the secret: `/api/studio/media` signs each upload, then the file goes straight to Cloudinary.
@@ -29,7 +33,7 @@ Studio uploads go to Cloudinary, so images do not live in Git or Google Drive. A
 
 ## Custom Studio
 
-`/studio` is the portfolio-branded editor for blog articles and featured projects, with separate **Articles** and **Projects** workspaces. Project editing includes metadata, display order, tools, workflow highlights, editable details, draft state, an optional cover-image path, and the Markdown case study. Each save commits directly to `main`, triggering the normal Vercel deployment.
+`/studio` is the portfolio-branded editor for blog articles and featured projects, with separate **Articles** and **Case studies** workspaces. Project editing includes metadata, display order, tools, workflow highlights, editable details, draft state, an optional cover-image path, and the Markdown case study. Each save commits directly to `main`, triggering the normal Vercel deployment.
 
 The repo header carries a deploy-status pill (`/api/studio/status`, session-guarded). Every build writes `dist/content-manifest.json` with its commit SHA, so the Studio can compare repo `main` against what's actually deployed: **Live** (SHAs match), **Behind** (Vercel hasn't finished), **Deploying…** / **Failed** (only when the optional `VERCEL_TOKEN` + `VERCEL_PROJECT_ID` variables are set — plus `VERCEL_TEAM_ID` for team projects). It refreshes after every save or delete, polls every 30 seconds, and the pill opens a popover with the repo SHA, latest content commit, deployed SHA and build time.
 

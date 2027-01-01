@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, BriefcaseBusiness, FolderGit2, Mail, Menu, Palette, Wrench, X } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, FolderGit2, Mail, Menu, Palette, X } from "lucide-react";
 import { personas } from "../data/identity";
 import { useMediaQuery } from "../lib/useMediaQuery";
 import BrandMark from "./BrandMark";
 import ThemeToggle from "./ThemeToggle";
 
 const links = [
-  { id: "projects", label: "Work", Icon: FolderGit2 },
-  { id: "tools", label: "Tools", Icon: Wrench },
+  { id: "projects", label: "Projects", Icon: FolderGit2 },
   { id: "blogs", label: "Writing", Icon: BookOpen },
   { id: "experience", label: "Experience", Icon: BriefcaseBusiness },
   { id: "gallery", label: "Art gallery", Icon: Palette },

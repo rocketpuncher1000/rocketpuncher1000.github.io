@@ -392,13 +392,6 @@
   gap: .35rem;
 }
 .editorial-section h3 a svg { flex-shrink: 0; width: .85em; height: .85em; color: var(--accent); }
-.editorial-feature {
-  margin-top: .8rem;
-  padding: clamp(.9rem, 3vw, 1.4rem);
-}
-.editorial-feature .editorial-meta { margin: 0 0 .35rem; font-family: var(--font-mono); }
-.editorial-feature h3 { font-size: clamp(1.35rem, 4vw, 2rem); }
-.editorial-feature p:last-child { max-width: 58ch; }
 .editorial-list { margin-top: .65rem; }
 .tools-intro { max-width: 60ch; }
 .tools-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
@@ -436,10 +429,10 @@
   .tool-card .editorial-meta { font-size: .68rem; line-height: 1.35; }
   .tool-card h3 { margin-top: .25rem; font-size: 1.05rem; }
   .tool-card .tool-summary {
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
     margin-block: .3rem 0; font-size: .85rem; line-height: 1.45;
   }
-  .tool-links { gap: .35rem; margin-top: .65rem; }
+  .tool-links { gap: .35rem; margin-top: auto; padding-top: .65rem; }
   .tool-link { min-height: 2.5rem; gap: .3rem; padding-inline: .65rem; font-size: .72rem; }
   .tool-link svg { width: 13px; height: 13px; }
   .tools-dots { margin-top: 0; }
@@ -491,7 +484,6 @@
 }
 .editorial-list li { padding-block: .8rem; border-bottom: 1px solid var(--rule); }
 .editorial-list li:first-child { border-top: 1px solid var(--rule); }
-.editorial-feature + .editorial-list li:first-child { border-top: 0; }
 .editorial .editorial-meta { color: var(--secondary); font-size: .875rem; line-height: 1.5; }
 .editorial-roles { display: block; }
 .editorial-roles li { padding: 0; }
@@ -815,7 +807,7 @@
 .editorial .orbital-progress-fill { background: var(--accent); }
 .editorial-gallery .editorial-container { width: min(calc(100% - 2.5rem), 68rem); }
 
-:is(.editorial-feature, .gallery-card-face, .art-card, .tool-card) {
+:is(.gallery-card-face, .art-card, .tool-card) {
   border: 1px solid var(--glass-edge);
   border-radius: 1.15rem;
   background: linear-gradient(145deg, var(--glass-glint), transparent 65%), var(--glass-base);

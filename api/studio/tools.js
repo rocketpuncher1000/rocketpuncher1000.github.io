@@ -18,7 +18,7 @@ export default async function handler(request, response) {
 
     if (request.method === "PUT") {
       const { tools, sha } = request.body ?? {};
-      if (typeof sha !== "string" || !sha) return response.status(400).json({ error: "Reload the tools before saving." });
+      if (typeof sha !== "string" || !sha) return response.status(400).json({ error: "Reload the project cards before saving." });
       const clean = normalizeTools(tools);
       const content = serializeTools(clean);
 
@@ -28,7 +28,7 @@ export default async function handler(request, response) {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: `studio: update tools (${clean.map((tool) => tool.name).join(", ")})`,
+            message: `studio: update project cards (${clean.map((tool) => tool.name).join(", ")})`,
             content: Buffer.from(content).toString("base64"),
             sha,
             branch: "main",
@@ -37,7 +37,7 @@ export default async function handler(request, response) {
       } catch (error) {
         // GitHub answers 409/422 when the file changed since it was loaded.
         if (/\((409|422)\)/.test(error.message)) {
-          return response.status(409).json({ error: "The tools changed somewhere else. Reload to see the latest, then apply your edits again." });
+          return response.status(409).json({ error: "The project cards changed somewhere else. Reload to see the latest, then apply your edits again." });
         }
         throw error;
       }
