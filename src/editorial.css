@@ -428,11 +428,11 @@
   .tool-body { padding: .7rem .8rem .8rem; }
   .tool-card .editorial-meta { font-size: .68rem; line-height: 1.35; }
   .tool-card h3 { margin-top: .25rem; font-size: 1.05rem; }
-  .tool-card .tool-summary {
+  .tools-track .tool-card .tool-summary {
     flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
     margin-block: .3rem 0; font-size: .85rem; line-height: 1.45;
   }
-  .tool-links { gap: .35rem; margin-top: auto; padding-top: .65rem; }
+  .tools-track .tool-links { gap: .35rem; margin-top: auto; padding-top: .65rem; }
   .tool-link { min-height: 2.5rem; gap: .3rem; padding-inline: .65rem; font-size: .72rem; }
   .tool-link svg { width: 13px; height: 13px; }
   .tools-dots { margin-top: 0; }
